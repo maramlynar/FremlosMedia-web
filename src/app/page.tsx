@@ -625,7 +625,14 @@ export default function Home() {
       intro
         .from(".hero-line", { yPercent: 110, duration: 1, stagger: 0.1 })
         .from(".hero-sub", { y: 35, opacity: 0, duration: 0.7 }, "-=0.65")
-        .from(".btn-primary, .btn-secondary", { y: 28, opacity: 0, duration: 0.5, stagger: 0.12 }, "-=0.45")
+        // Only the two hero buttons. The end values are explicit, because
+        // .from() can pick up a half-finished position and leave them there.
+        .fromTo(
+          ".btn-primary.lang-animate, .btn-secondary.lang-animate",
+          { y: 28, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5, stagger: 0.12 },
+          "-=0.45",
+        )
         .from(".video-frame", { scale: 0.85, opacity: 0, rotate: 6, duration: 0.8, clearProps: "transform" }, "-=0.55")
         .from(".logo-carousel", { opacity: 0, y: 20, duration: 0.5 }, "-=0.45");
     }, rootRef);
