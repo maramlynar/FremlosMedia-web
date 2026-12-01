@@ -14,9 +14,11 @@ const cookies = [
   ["_ga, _ga_*", "Google Analytics", "Analytické", "Rozliší návštěvníky a návštěvy.", "až 2 roky"],
   ["_clck", "Microsoft Clarity", "Analytické i marketingové", "Rozliší návštěvníky.", "1 rok"],
   ["_clsk", "Microsoft Clarity", "Analytické i marketingové", "Spojí zobrazené stránky do jedné návštěvy.", "1 den"],
+  ["_cltk", "Microsoft Clarity", "Analytické i marketingové", "Pomáhá rozlišit návštěvu (sessionStorage).", "do zavření karty"],
   ["CLID, MUID, SM, MR, ANONCHK", "Microsoft (cizí domény)", "Analytické i marketingové", "Clarity a Microsoft: rozlišení prohlížeče a technické příznaky. Nemusí se uložit všechny.", "určuje Microsoft"],
   ["_gcl_*", "Google Ads", "Marketingové", "Přiřadí poptávku k reklamě.", "90 dní"],
   ["_fbp, _fbc", "Meta", "Marketingové", "Měří a cílí reklamy na Facebooku a Instagramu.", "90 dní"],
+  ["lastExternalReferrer, lastExternalReferrerTime", "Meta", "Marketingové", "Uloží, odkud a kdy návštěvník přišel (localStorage).", "do smazání nebo odvolání souhlasu"],
 ];
 
 const sections: LegalSection[] = [

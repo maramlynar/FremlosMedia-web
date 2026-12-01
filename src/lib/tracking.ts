@@ -32,6 +32,7 @@ type MetaFunction = ((...args: unknown[]) => void) & {
   push: unknown;
   loaded: boolean;
   version: string;
+  disablePushState?: boolean;
 };
 
 declare global {
@@ -95,16 +96,21 @@ function googleConsent(choice: ConsentChoice) {
   };
 }
 
-function startGoogle(id: string) {
-  if (!window.gtag) {
+function startGoogle(id: string, choice: ConsentChoice) {
+  if (window.gtag) {
+    window.gtag("consent", "update", googleConsent(choice));
+  } else {
     window.dataLayer = window.dataLayer ?? [];
     // Google's tag reads the `arguments` object itself, not an array.
     window.gtag = function gtag() {
       // eslint-disable-next-line prefer-rest-params
       window.dataLayer!.push(arguments);
     };
-    // Consent Mode v2: the default must come before any other command.
-    window.gtag("consent", "default", googleConsent({ analytics: false, marketing: false }));
+    // Consent Mode v2: the default must come before any other command. This
+    // runs only after the visitor has chosen, so the default is that choice.
+    // With "denied" first and an update after it, the first page_view was
+    // still sent as denied and never appeared in GA4.
+    window.gtag("consent", "default", googleConsent(choice));
     window.gtag("js", new Date());
     addScript(`https://www.googletagmanager.com/gtag/js?id=${id}`);
   }
@@ -128,6 +134,9 @@ function startMeta() {
     fbq.push = fbq;
     fbq.loaded = true;
     fbq.version = "2.0";
+    // Meta would count every address change as a page view, even "#poptat-…"
+    // after a click on a package. trackPageChange() counts only real pages.
+    fbq.disablePushState = true;
     window.fbq = fbq;
     window._fbq = fbq;
     addScript("https://connect.facebook.net/en_US/fbevents.js");
@@ -140,6 +149,17 @@ function startMeta() {
   window.fbq("set", "autoConfig", false, IDS.meta);
   window.fbq("init", IDS.meta);
   window.fbq("track", "PageView");
+}
+
+let metaPage = "";
+
+/** Meta page view after moving to another page without a full reload. GA4
+ * does this itself. The first page is counted when the pixel starts. */
+export function trackPageChange(path: string) {
+  if (!loaded.has("meta") || path === metaPage) return;
+  metaPage = path;
+  if (isLive()) window.fbq?.("track", "PageView");
+  else record("meta", "PageView", { page_path: path });
 }
 
 // Outside the live site every tool counts as set up, so the consent rules
@@ -175,8 +195,7 @@ export function applyConsent() {
   const useAds = choice.marketing && hasId(IDS.ads);
 
   if (isLive() && (useGa4 || useAds)) {
-    startGoogle(useGa4 ? IDS.ga4 : IDS.ads);
-    window.gtag?.("consent", "update", googleConsent(choice));
+    startGoogle(useGa4 ? IDS.ga4 : IDS.ads, choice);
   }
   if (useGa4) {
     once("ga4", () =>
@@ -195,7 +214,10 @@ export function applyConsent() {
       analytics_Storage: "granted",
     });
   }
-  if (choice.marketing && hasId(IDS.meta)) once("meta", startMeta);
+  if (choice.marketing && hasId(IDS.meta) && !loaded.has("meta")) {
+    metaPage = window.location.pathname;
+    once("meta", startMeta);
+  }
 }
 
 /** Sends one event to the tools that are allowed to receive it. */

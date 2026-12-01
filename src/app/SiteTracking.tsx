@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { getConsent, logConsent, subscribeConsent } from "@/lib/consent";
-import { applyConsent, canStart, track } from "@/lib/tracking";
+import { applyConsent, canStart, track, trackPageChange } from "@/lib/tracking";
 
 // Starts the allowed tools and measures clicks, form starts and views.
 // Sent inquiries are measured in the forms, after the server confirms them.
@@ -38,6 +38,7 @@ export function SiteTracking() {
   useEffect(() => {
     if (!consentKey) return;
 
+    trackPageChange(pathname);
     if (pathname.startsWith("/case-study/")) {
       track("view_case_study", { content_name: pathname.slice("/case-study/".length) });
     }

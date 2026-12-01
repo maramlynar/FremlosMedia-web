@@ -73,8 +73,23 @@ function deleteCookies(pattern: RegExp) {
   }
 }
 
-/** Deletes cookies of every optional purpose the visitor has not agreed to. */
+// The same tools also leave these records in the browser's storage.
+function clearStorage(choice: ConsentChoice | null) {
+  try {
+    if (!choice?.marketing) {
+      window.localStorage.removeItem("lastExternalReferrer");
+      window.localStorage.removeItem("lastExternalReferrerTime");
+    }
+    if (!choice?.analytics || !choice.marketing) window.sessionStorage.removeItem("_cltk");
+  } catch {
+    // Storage is blocked, so there is nothing to delete.
+  }
+}
+
+/** Deletes cookies and stored records of every optional purpose the visitor
+ * has not agreed to. */
 export function clearDisallowedCookies(choice: ConsentChoice | null) {
+  clearStorage(choice);
   for (const purpose of ["analytics", "marketing"] as const) {
     if (!choice?.[purpose]) deleteCookies(OPTIONAL_COOKIES[purpose]);
   }
