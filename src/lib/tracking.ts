@@ -33,6 +33,7 @@ type MetaFunction = ((...args: unknown[]) => void) & {
   loaded: boolean;
   version: string;
   disablePushState?: boolean;
+  allowDuplicatePageViews?: boolean;
 };
 
 declare global {
@@ -137,6 +138,8 @@ function startMeta() {
     // Meta would count every address change as a page view, even "#poptat-…"
     // after a click on a package. trackPageChange() counts only real pages.
     fbq.disablePushState = true;
+    // Without this, Meta drops every page view after the first one.
+    fbq.allowDuplicatePageViews = true;
     window.fbq = fbq;
     window._fbq = fbq;
     addScript("https://connect.facebook.net/en_US/fbevents.js");
