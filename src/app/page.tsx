@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import Image from "next/image";
 import Link from "next/link";
+import { track } from "@/lib/tracking";
 import { LogoCarousel } from "./LogoCarousel";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent } from "react";
 
@@ -476,6 +477,14 @@ export default function Home() {
   const [formMessage, setFormMessage] = useState("");
 
   const content = useMemo(() => copy[language], [language]);
+
+  // The cookie bar and footer follow <html lang>; other pages are in Czech.
+  useEffect(() => {
+    document.documentElement.lang = language;
+    return () => {
+      document.documentElement.lang = "cs";
+    };
+  }, [language]);
   const rootRef = useRef<HTMLElement>(null);
   const aboutVideoRefs = useRef<Array<HTMLVideoElement | null>>([]);
 
@@ -655,6 +664,8 @@ export default function Home() {
           deadline: "Termín",
           message: "Zpráva",
           submit: "Odeslat poptávku",
+          privacy: "Údaje použijeme k\u00a0vyřízení poptávky.",
+          privacyLink: "Jak s\u00a0nimi zacházíme",
           success: "Díky, poptávku máme. Brzy se\u00a0ozveme.",
           error: "Odeslání se\u00a0nepovedlo. Zkus to znovu nebo\u00a0napiš na\u00a0info@fremlosmedia.cz.",
         }
@@ -670,6 +681,8 @@ export default function Home() {
             deadline: "Termin",
             message: "Nachricht",
             submit: "Anfrage senden",
+            privacy: "Wir nutzen deine Daten, um deine Anfrage zu bearbeiten.",
+            privacyLink: "Datenschutz (auf Tschechisch)",
             success: "Danke, wir haben deine Anfrage erhalten und melden uns in Kürze.",
             error: "Senden fehlgeschlagen. Versuche es erneut oder schreibe an info@fremlosmedia.cz.",
           }
@@ -684,6 +697,8 @@ export default function Home() {
           deadline: "Deadline",
           message: "Message",
           submit: "Send inquiry",
+          privacy: "We use your details to handle your inquiry.",
+          privacyLink: "Privacy notice (in Czech)",
           success: "Thanks, we got your inquiry and will reply shortly.",
           error: "Sending failed. Please try again or contact info@fremlosmedia.cz.",
         };
@@ -727,6 +742,10 @@ export default function Home() {
         throw new Error(payload.message || formCopy.error);
       }
 
+      // The API also says OK to bots caught by the hidden field.
+      if (!formData.website) {
+        track("generate_lead", { form_id: "homepage", service: formData.category });
+      }
       setFormStatus("success");
       setFormMessage(formCopy.success);
       setFormData({
@@ -1116,7 +1135,13 @@ export default function Home() {
                   Cejl 29/76, 602 00 Brno
                 </a>
               </address>
-              <form className="contact-form" id="contact-form-form" onSubmit={handleSubmit}>
+              <form
+                className="contact-form"
+                data-clarity-mask="true"
+                data-track-form="homepage"
+                id="contact-form-form"
+                onSubmit={handleSubmit}
+              >
                 <p className="text-sm tracking-[0.18em] text-zinc-300 uppercase">{formCopy.title}</p>
                 <p className="mt-2 text-zinc-300">{formCopy.lead}</p>
 
@@ -1227,6 +1252,10 @@ export default function Home() {
                   {formStatus === "submitting" ? "Sending..." : formCopy.submit}
                   <span aria-hidden>↗</span>
                 </button>
+                <p className="form-privacy">
+                  {formCopy.privacy}{" "}
+                  <Link href="/ochrana-osobnich-udaju">{formCopy.privacyLink}</Link>
+                </p>
               </form>
             </div>
           </article>

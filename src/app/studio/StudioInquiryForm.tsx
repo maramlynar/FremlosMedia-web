@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { track } from "@/lib/tracking";
 
 // Inquiry form for the studio page. It posts to the same /api/contact route
 // as the homepage form, so studio inquiries arrive in the same inbox.
@@ -131,6 +133,8 @@ export function StudioInquiryForm() {
       if (!response.ok || !payload.ok) {
         throw new Error("send failed");
       }
+      // The API also says OK to bots caught by the hidden field.
+      if (!data.website) track("generate_lead", { form_id: "studio", service: data.option });
       setStatus("success");
       setFeedback("Díky, poptávku máme. Ozveme se do 24 hodin.");
       setData({ ...EMPTY, option: data.option });
@@ -141,7 +145,14 @@ export function StudioInquiryForm() {
   };
 
   return (
-    <form className="contact-form studio-form" id="poptavka" onSubmit={handleSubmit} ref={formRef}>
+    <form
+      className="contact-form studio-form"
+      data-clarity-mask="true"
+      data-track-form="studio"
+      id="poptavka"
+      onSubmit={handleSubmit}
+      ref={formRef}
+    >
       <p className="text-sm tracking-[0.18em] text-zinc-300 uppercase">Poptávkový formulář</p>
       <p className="mt-2 text-zinc-300">Vyplň pár řádků a&nbsp;ozveme se do&nbsp;24&nbsp;hodin.</p>
 
@@ -209,6 +220,10 @@ export function StudioInquiryForm() {
         {status === "submitting" ? "Odesílám…" : "Odeslat poptávku"}
         <span aria-hidden>↗</span>
       </button>
+      <p className="form-privacy">
+        Údaje použijeme k&nbsp;vyřízení poptávky.{" "}
+        <Link href="/ochrana-osobnich-udaju">Jak s&nbsp;nimi zacházíme</Link>
+      </p>
     </form>
   );
 }

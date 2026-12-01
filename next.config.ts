@@ -5,6 +5,10 @@ import type { NextConfig } from "next";
 const OLD_HOSTS = ["fremlosmedia.cz", "www.fremlosmedia.cz"];
 
 const nextConfig: NextConfig = {
+  images: {
+    // YouTube thumbnails go through our server; see CategoryVideoCard.
+    remotePatterns: [{ protocol: "https", hostname: "img.youtube.com", pathname: "/vi/**" }],
+  },
   async redirects() {
     return OLD_HOSTS.map((host) => ({
       source: "/:path*",

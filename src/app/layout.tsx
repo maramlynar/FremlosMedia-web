@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Bebas_Neue, Manrope } from "next/font/google";
 import "./globals.css";
 import { OG_IMAGE } from "@/lib/seo";
+import { ConsentBar } from "./ConsentBar";
+import { FooterLinks } from "./FooterLinks";
 import { InstagramLink } from "./InstagramLink";
+import { SiteTracking } from "./SiteTracking";
 
 const siteUrl = "https://www.kukinmedia.cz";
 
@@ -134,8 +137,11 @@ export default function RootLayout({
           <div className="site-content">{children}</div>
           <footer className="site-footer">
             <InstagramLink />
+            <FooterLinks />
           </footer>
         </div>
+        <ConsentBar />
+        <SiteTracking />
       </body>
     </html>
   );

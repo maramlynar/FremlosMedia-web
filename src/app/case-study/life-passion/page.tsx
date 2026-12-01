@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { YouTubeVideo } from "@/app/YouTubeVideo";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -93,7 +94,6 @@ const btsAssets = [
 ];
 
 export default function LifePassionCaseStudyPage() {
-  const youtubeEmbedUrl = "https://www.youtube-nocookie.com/embed/bk22D26IphY?rel=0&modestbranding=1";
 
   return (
     <main className="category-page pb-18">
@@ -113,12 +113,7 @@ export default function LifePassionCaseStudyPage() {
         </div>
 
         <div className="case-study-video mt-10">
-          <iframe
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            src={youtubeEmbedUrl}
-            title="Life Passion case study video"
-          />
+          <YouTubeVideo id="bk22D26IphY" poster="/images/case-studies/life-passion/hero.png" title="Life Passion case study video" />
         </div>
 
         <section className="case-study-copy mt-12">

@@ -1,8 +1,8 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
-
+import Image from "next/image";
 import { useState } from "react";
+import { YouTubeNote } from "@/app/YouTubeVideo";
 import type { ShowreelVideo } from "@/lib/showreel";
 
 export function CategoryVideoCard({ video }: { video: ShowreelVideo }) {
@@ -29,11 +29,13 @@ export function CategoryVideoCard({ video }: { video: ShowreelVideo }) {
             onClick={() => setIsPlaying(true)}
             type="button"
           >
-            <img alt="" className="category-video" src={thumbnailUrl} />
+            {/* Our server fetches the thumbnail, so visitors don't contact YouTube. */}
+            <Image alt="" className="category-video" height={360} src={thumbnailUrl} width={480} />
             <span className="youtube-play" aria-hidden="true" />
           </button>
         )}
       </div>
+      {isPlaying ? null : <YouTubeNote />}
       <div className="mt-4 flex items-center justify-between gap-4">
         <h2 className="text-xl font-semibold">{video.title}</h2>
         {video.duration ? <span className="video-pill">{video.duration}</span> : null}

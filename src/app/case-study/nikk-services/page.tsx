@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { YouTubeVideo } from "@/app/YouTubeVideo";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -129,7 +130,6 @@ const sectionVisualGroups = [
 ];
 
 export default function NikkServicesCaseStudyPage() {
-  const youtubeEmbedUrl = "https://www.youtube-nocookie.com/embed/0Eg2YkJj7hU?rel=0&modestbranding=1";
 
   return (
     <main className="category-page pb-18">
@@ -161,12 +161,7 @@ export default function NikkServicesCaseStudyPage() {
         </div>
 
         <div className="case-study-video mt-10">
-          <iframe
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            src={youtubeEmbedUrl}
-            title="NIKK Services case study video"
-          />
+          <YouTubeVideo id="0Eg2YkJj7hU" poster="/images/case-studies/nikk-services/tym-cover.jpg" title="NIKK Services case study video" />
         </div>
 
         <section className="case-study-copy case-study-copy-wide mt-12">
