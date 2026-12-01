@@ -18,9 +18,8 @@ const IDS = {
   ads: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ?? "",
   adsLeadLabel: process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL ?? "",
   clarity: process.env.NEXT_PUBLIC_CLARITY_ID ?? "zmaxudu7rr",
-  // Off until Dominik confirms that pixel 1460936712229185 is used only for
-  // KUKIN. Then put the ID here.
-  meta: process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "",
+  // Used only for KUKIN (confirmed by the owners on 1 December 2026).
+  meta: process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "1460936712229185",
 };
 
 const LIVE_HOST = "www.kukinmedia.cz";
