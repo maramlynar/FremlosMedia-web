@@ -5,7 +5,7 @@ import { useState } from "react";
 import { YouTubeNote } from "@/app/YouTubeVideo";
 import type { ShowreelVideo } from "@/lib/showreel";
 
-export function CategoryVideoCard({ video }: { video: ShowreelVideo }) {
+export function PortfolioVideoCard({ video }: { video: ShowreelVideo }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const isPortrait = video.orientation === "portrait";
   const thumbnailUrl = `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`;
@@ -41,7 +41,6 @@ export function CategoryVideoCard({ video }: { video: ShowreelVideo }) {
         {video.duration ? <span className="video-pill">{video.duration}</span> : null}
       </div>
       <p className="mt-2 text-zinc-300">{video.noteCs}</p>
-      <p className="text-zinc-500">{video.noteEn}</p>
     </article>
   );
 }

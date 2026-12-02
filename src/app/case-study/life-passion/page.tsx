@@ -97,7 +97,7 @@ export default function LifePassionCaseStudyPage() {
 
   return (
     <main className="category-page pb-18">
-      <section className="mx-auto w-full max-w-6xl 2xl:max-w-[1400px] px-5 pt-10 md:px-10">
+      <section className="mx-auto w-full max-w-6xl px-5 pt-10">
         <div className="scroll-reveal is-visible">
           <Link className="back-link" href="/#showreel">
             ← Zpět na&nbsp;homepage

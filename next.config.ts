@@ -10,12 +10,18 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "img.youtube.com", pathname: "/vi/**" }],
   },
   async redirects() {
-    return OLD_HOSTS.map((host) => ({
-      source: "/:path*",
-      has: [{ type: "host" as const, value: host }],
-      destination: "https://www.kukinmedia.cz/:path*",
-      permanent: true,
-    }));
+    return [
+      ...OLD_HOSTS.map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: "https://www.kukinmedia.cz/:path*",
+        permanent: true,
+      })),
+      // The studio page was split into /podcast and /pronajem-studia. Old
+      // links and ads keep working and land on the podcast offer.
+      { source: "/studio", destination: "/podcast", permanent: true },
+      { source: "/showreel/:category", destination: "/portfolio#:category", permanent: true },
+    ];
   },
 };
 

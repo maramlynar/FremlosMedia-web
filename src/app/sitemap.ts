@@ -12,12 +12,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1,
     },
-    {
-      url: `${siteUrl}/studio`,
+    ...["/foto-videoprodukce", "/podcast", "/pronajem-studia"].map((path) => ({
+      url: `${siteUrl}${path}`,
       lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.85,
-    },
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    })),
     {
       url: `${siteUrl}/case-study/life-passion`,
       lastModified: now,
@@ -31,22 +31,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
-      url: `${siteUrl}/showreel/eventove-videa`,
+      url: `${siteUrl}/portfolio`,
       lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteUrl}/showreel/reklamni-videa`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteUrl}/showreel/firemni-videa`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
+      priority: 0.8,
     },
     ...["/kontaktni-udaje", "/ochrana-osobnich-udaju", "/cookies"].map((path) => ({
       url: `${siteUrl}${path}`,

@@ -4,18 +4,21 @@ import gsap from "gsap";
 import Image from "next/image";
 import Link from "next/link";
 import { track } from "@/lib/tracking";
+import { ServiceIcon } from "@/components/ServiceIcon";
+import { WorkCard } from "@/components/WorkCard";
 import { LogoCarousel } from "./LogoCarousel";
 import { StickyContactBar } from "./StickyContactBar";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 type Language = "cs" | "en" | "de";
 
 type PageCopy = {
   label: string;
   nav: {
-    portfolio: string;
+    video: string;
+    podcast: string;
+    rental: string;
     caseStudies: string;
-    studio: string;
     contact: string;
   };
   heroTop: string;
@@ -23,9 +26,18 @@ type PageCopy = {
   heroLead: string;
   ctaPrimary: string;
   ctaSecondary: string;
+  heroProof: string;
+  heroProofLink: string;
+  // The three services, each with its own page.
+  servicesSection: {
+    eyebrow: string;
+    title: string;
+    items: Array<{ title: string; lead: string; points: string[]; note: string; cta: string; href: string }>;
+  };
   clientsLabel: string;
   showreelLabel: string;
   showreelTitle: string;
+  portfolioCta: string;
   showreelItems: Array<{ title: string; meta: string; tone: string; href: string; image: string }>;
   caseStudy: {
     eyebrow: string;
@@ -79,39 +91,85 @@ const copy: Record<Language, PageCopy> = {
   cs: {
     label: "",
     nav: {
-      portfolio: "Portfolio",
+      video: "Videoprodukce",
+      podcast: "Podcast",
+      rental: "Pronájem studia",
       caseStudies: "Case studies",
-      studio: "Studio",
       contact: "Kontakt",
     },
-    heroTop: "Točíme",
-    heroBottom: "videa.",
-    heroLead: "Reklamní, eventový, firemní.",
+    heroTop: "Vizuál, který",
+    heroBottom: "prodává za\u00a0vás.",
+    heroLead: "Reklamní, eventová a\u00a0firemní videa, focení a\u00a0podcasty na\u00a0klíč, od\u00a0nápadu po\u00a0finální střih.",
     ctaPrimary: "Napiš nám",
-    ctaSecondary: "Portfolio",
+    ctaSecondary: "Naše služby",
+    heroProof: "NIKK Services: po\u00a0novém videu z\u00a03 na\u00a08 velkých zakázek ročně.",
+    heroProofLink: "Celý příběh",
+    servicesSection: {
+      eyebrow: "Služby",
+      title: "S\u00a0čím ti pomůžeme.",
+      items: [
+        {
+          title: "Foto a\u00a0videoprodukce",
+          lead: "Video a\u00a0fotky, které prodávají tvoje služby.",
+          points: [
+            "Reklamní, eventová a\u00a0firemní videa",
+            "Focení produktů, týmu a\u00a0prostorů",
+            "Od\u00a0nápadu a\u00a0scénáře po\u00a0střih a\u00a0verze na\u00a0sítě",
+          ],
+          note: "Cenu připravíme podle rozsahu.",
+          cta: "Ukázky a\u00a0postup",
+          href: "/foto-videoprodukce",
+        },
+        {
+          title: "Podcast na\u00a0klíč",
+          lead: "Přijdeš, mluvíš, odcházíš. Hotový díl do\u00a07\u00a0dní.",
+          points: [
+            "Kameraman, světla, zvuk i\u00a0střih",
+            "Krátká videa na\u00a0sítě z\u00a0každého dílu",
+            "Natáčení v\u00a0našem studiu v\u00a0Brně",
+          ],
+          note: "Pilotní díl za\u00a04\u00a0990\u00a0Kč.",
+          cta: "Ceník podcastů",
+          href: "/podcast",
+        },
+        {
+          title: "Pronájem studia",
+          lead: "Připravené studio v\u00a0Brně pro\u00a0tvoje vlastní natáčení.",
+          points: [
+            "Celý prostor, světla, podcast kout a\u00a0fotoplátna",
+            "Každý den 8–20\u00a0h, na\u00a02, 4 nebo\u00a08\u00a0hodin",
+            "Volný termín si vybereš online, my ho potvrdíme",
+          ],
+          note: "Od\u00a0800\u00a0Kč za\u00a0hodinu.",
+          cta: "Vybrat termín",
+          href: "/pronajem-studia",
+        },
+      ],
+    },
     clientsLabel: "Natáčeli jsme pro",
     showreelLabel: "",
-    showreelTitle: "Co točíme",
+    showreelTitle: "Portfolio",
+    portfolioCta: "Celé portfolio",
     showreelItems: [
       {
         title: "Eventová videa",
-        meta: "",
+        meta: "Plesy, konference, firemní akce, jachty i\u00a0hory. Cokoliv, kde se\u00a0něco děje.",
         tone: "",
-        href: "/showreel/eventove-videa",
+        href: "/portfolio#eventove-videa",
         image: "/images/portfolio-previews/cz-eventova-videa.png",
       },
       {
         title: "Reklamní videa",
-        meta: "",
+        meta: "Brandové spoty pro\u00a0kampaně, reklamy na\u00a0sítích a\u00a0výkonnostní kreativu.",
         tone: "",
-        href: "/showreel/reklamni-videa",
+        href: "/portfolio#reklamni-videa",
         image: "/images/portfolio-previews/cz-reklamni-videa.png",
       },
       {
         title: "Firemní videa",
-        meta: "",
+        meta: "Náborová videa, case studies nebo\u00a0ukázka prostor a\u00a0produktu.",
         tone: "",
-        href: "/showreel/firemni-videa",
+        href: "/portfolio#firemni-videa",
         image: "/images/portfolio-previews/cz-firemni-videa.png",
       },
     ],
@@ -128,7 +186,7 @@ const copy: Record<Language, PageCopy> = {
       lead: "Firemní video se\u00a0stalo hlavní vizitkou NIKK Services. Spolu s\u00a0webem a\u00a0kampaněmi dnes firmě pomáhá získávat větší a\u00a0dražší zakázky.",
       metrics: [
         { value: "3 → 8", label: "velkých realizací ročně", context: "za\u00a0jeden rok" },
-        { value: "víc než\u00a02×", label: "vyšší hodnota zakázky", context: "z\u00a0cca 200\u00a0tis. na\u00a0400–500\u00a0tis. Kč" },
+        { value: "2×", label: "vyšší hodnota zakázky", context: "z\u00a0cca 200\u00a0tis. na\u00a0400–500\u00a0tis. Kč" },
         { value: "⅓", label: "poptávek zmiňuje video nebo\u00a0obsah", context: "odhad majitele firmy" },
       ],
       quote: "Video máme. A\u00a0máme to lepší než\u00a0konkurence.",
@@ -205,39 +263,73 @@ const copy: Record<Language, PageCopy> = {
   en: {
     label: "",
     nav: {
-      portfolio: "Portfolio",
+      video: "Video production",
+      podcast: "Podcast",
+      rental: "Studio rental",
       caseStudies: "Case studies",
-      studio: "Studio",
       contact: "Contact",
     },
-    heroTop: "We film",
-    heroBottom: "videos.",
-    heroLead: "Commercial, event, corporate.",
+    heroTop: "Visuals that",
+    heroBottom: "sell for you.",
+    heroLead: "Commercial, event and corporate videos, photography and turnkey podcasts, from the first idea to the final cut.",
     ctaPrimary: "Write to us",
-    ctaSecondary: "Portfolio",
+    ctaSecondary: "Our services",
+    heroProof: "NIKK Services: from 3 to 8 major projects a\u00a0year after the new video.",
+    heroProofLink: "Full story",
+    servicesSection: {
+      eyebrow: "Services",
+      title: "How we can help.",
+      items: [
+        {
+          title: "Photo & video production",
+          lead: "Videos and photos that sell your services.",
+          points: ["Commercial, event and corporate videos", "Product, team and space photography", "From idea and script to edit and social cuts"],
+          note: "Priced to the scope of the project.",
+          cta: "Work and process (in Czech)",
+          href: "/foto-videoprodukce",
+        },
+        {
+          title: "Turnkey podcast",
+          lead: "Come in, talk, leave. Finished episode within 7 days.",
+          points: ["Camera operator, lights, sound and edit", "Short social clips from every episode", "Recorded in our studio in Brno"],
+          note: "Pilot episode for CZK 4,990.",
+          cta: "Podcast pricing (in Czech)",
+          href: "/podcast",
+        },
+        {
+          title: "Studio rental",
+          lead: "A\u00a0ready-to-use studio in Brno for your own shoot.",
+          points: ["The whole space, lights, podcast corner and backdrops", "Daily 8 am–8 pm, for 2, 4 or 8 hours", "Pick a\u00a0free slot online, we confirm it"],
+          note: "From CZK 800 per hour.",
+          cta: "Book a\u00a0slot (in Czech)",
+          href: "/pronajem-studia",
+        },
+      ],
+    },
     clientsLabel: "We've shot for",
     showreelLabel: "",
-    showreelTitle: "What we shoot",
+    showreelTitle: "Portfolio",
+    portfolioCta: "Full portfolio",
     showreelItems: [
       {
         title: "Event videos",
-        meta: "",
+        meta: "Balls, conferences, company events, yachts and mountains. Anywhere something's happening.",
         tone: "",
-        href: "/showreel/eventove-videa",
+        href: "/portfolio#eventove-videa",
         image: "/images/portfolio-previews/en-event-videos.png",
       },
       {
         title: "Commercial videos",
-        meta: "",
+        meta: "Brand spots for campaigns, social ads and performance creatives.",
         tone: "",
-        href: "/showreel/reklamni-videa",
+        href: "/portfolio#reklamni-videa",
         image: "/images/portfolio-previews/en-commercial-videos.png",
       },
       {
         title: "Corporate videos",
-        meta: "",
+        meta: "Recruitment videos, case studies, or showcases of spaces and products.",
         tone: "",
-        href: "/showreel/firemni-videa",
+        href: "/portfolio#firemni-videa",
         image: "/images/portfolio-previews/en-corporate-videos.png",
       },
     ],
@@ -254,7 +346,7 @@ const copy: Record<Language, PageCopy> = {
       lead: "A\u00a0company film became NIKK Services' main calling card. Together with the website and ad campaigns, it now helps the company win larger, higher-value jobs.",
       metrics: [
         { value: "3 → 8", label: "major projects per year", context: "within one year" },
-        { value: "2×+", label: "higher project value", context: "from approx. CZK 200k to 400–500k" },
+        { value: "2×", label: "higher project value", context: "from approx. CZK 200k to 400–500k" },
         { value: "⅓", label: "of enquiries mention the video or content", context: "owner's estimate" },
       ],
       quote: "We've got video. And ours is better than the competition's.",
@@ -331,39 +423,73 @@ const copy: Record<Language, PageCopy> = {
   de: {
     label: "",
     nav: {
-      portfolio: "Portfolio",
+      video: "Videoproduktion",
+      podcast: "Podcast",
+      rental: "Studiomiete",
       caseStudies: "Case studies",
-      studio: "Studio",
       contact: "Kontakt",
     },
-    heroTop: "Wir drehen",
-    heroBottom: "Videos.",
-    heroLead: "Werbe-, Event- und Unternehmensvideos.",
+    heroTop: "Bilder, die",
+    heroBottom: "für dich verkaufen.",
+    heroLead: "Werbe-, Event- und Unternehmensvideos, Fotografie und Podcasts aus einer Hand, von der Idee bis zum finalen Schnitt.",
     ctaPrimary: "Schreib uns",
-    ctaSecondary: "Portfolio",
+    ctaSecondary: "Unsere Leistungen",
+    heroProof: "NIKK Services: nach dem neuen Video von 3 auf 8 große Aufträge pro\u00a0Jahr.",
+    heroProofLink: "Ganze Geschichte",
+    servicesSection: {
+      eyebrow: "Leistungen",
+      title: "Wobei wir helfen.",
+      items: [
+        {
+          title: "Foto- & Videoproduktion",
+          lead: "Videos und Fotos, die deine Leistungen verkaufen.",
+          points: ["Werbe-, Event- und Unternehmensvideos", "Produkt-, Team- und Raumfotografie", "Von Idee und Drehbuch bis Schnitt und Social-Versionen"],
+          note: "Preis nach Umfang des Projekts.",
+          cta: "Arbeiten und Ablauf (auf Tschechisch)",
+          href: "/foto-videoprodukce",
+        },
+        {
+          title: "Podcast aus einer Hand",
+          lead: "Kommen, reden, gehen. Fertige Folge in 7 Tagen.",
+          points: ["Kameramann, Licht, Ton und Schnitt", "Kurze Social-Clips aus jeder Folge", "Aufnahme in unserem Studio in Brünn"],
+          note: "Pilotfolge für 4.990 CZK.",
+          cta: "Podcast-Preise (auf Tschechisch)",
+          href: "/podcast",
+        },
+        {
+          title: "Studiomiete",
+          lead: "Ein fertig eingerichtetes Studio in Brünn für deinen eigenen Dreh.",
+          points: ["Der ganze Raum, Licht, Podcast-Ecke und Hintergründe", "Täglich 8–20 Uhr, für 2, 4 oder 8 Stunden", "Freien Termin online wählen, wir bestätigen ihn"],
+          note: "Ab 800 CZK pro\u00a0Stunde.",
+          cta: "Termin wählen (auf Tschechisch)",
+          href: "/pronajem-studia",
+        },
+      ],
+    },
     clientsLabel: "Wir haben gedreht für",
     showreelLabel: "",
-    showreelTitle: "Was wir drehen",
+    showreelTitle: "Portfolio",
+    portfolioCta: "Ganzes Portfolio",
     showreelItems: [
       {
         title: "Eventvideos",
-        meta: "",
+        meta: "Bälle, Konferenzen, Firmenevents, Yachten und Berge. Überall, wo etwas los ist.",
         tone: "",
-        href: "/showreel/eventove-videa",
+        href: "/portfolio#eventove-videa",
         image: "/images/portfolio-previews/de-eventvideos.png",
       },
       {
         title: "Werbevideos",
-        meta: "",
+        meta: "Markenspots für Kampagnen, Social Ads und Performance-Creatives.",
         tone: "",
-        href: "/showreel/reklamni-videa",
+        href: "/portfolio#reklamni-videa",
         image: "/images/portfolio-previews/de-werbevideos.png",
       },
       {
         title: "Unternehmensvideos",
-        meta: "",
+        meta: "Recruiting-Videos, Case Studies oder Präsentationen von Räumen und Produkten.",
         tone: "",
-        href: "/showreel/firemni-videa",
+        href: "/portfolio#firemni-videa",
         image: "/images/portfolio-previews/de-firmenvideos.png",
       },
     ],
@@ -380,7 +506,7 @@ const copy: Record<Language, PageCopy> = {
       lead: "Ein Imagefilm wurde zur wichtigsten Visitenkarte von NIKK Services. Zusammen mit Website und Kampagnen hilft er heute, größere und wertvollere Aufträge zu gewinnen.",
       metrics: [
         { value: "3 → 8", label: "große Projekte pro\u00a0Jahr", context: "innerhalb eines Jahres" },
-        { value: "über 2×", label: "höherer Auftragswert", context: "von ca. 200 Tsd. auf 400–500 Tsd. CZK" },
+        { value: "2×", label: "höherer Auftragswert", context: "von ca. 200 Tsd. auf 400–500 Tsd. CZK" },
         { value: "⅓", label: "der Anfragen erwähnt Video oder Content", context: "Schätzung des Inhabers" },
       ],
       quote: "Video haben wir. Und unseres ist besser als das der Konkurrenz.",
@@ -788,20 +914,6 @@ export default function Home() {
     target.pause();
   };
 
-  const scrollToPortfolioCenter = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    const target = document.getElementById("portfolio-cards");
-    if (!target) {
-      return;
-    }
-
-    target.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-      inline: "nearest",
-    });
-  };
-
   return (
     <>
       <main className="relative overflow-hidden pb-24" id="top" ref={rootRef}>
@@ -813,23 +925,16 @@ export default function Home() {
         <div className="orb orb-a" style={{ transform: `translateY(${orbitOffset}px)` }} />
         <div className="orb orb-b" style={{ transform: `translateY(${-orbitOffset}px)` }} />
 
-        <section className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 pt-7 md:px-10 2xl:max-w-[1400px]">
-          <header className="topbar scroll-reveal mb-14 flex items-center justify-between" data-animate>
+        <section className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 pt-7">
+          <header className="topbar mb-14 flex items-center justify-between">
             <a className="brand-lockup" href="#top">
               <Image alt="KUKIN Media" className="brand-logo" height={159} priority src="/logo/kukin-media-logo-white.png" width={583} />
             </a>
             <nav className={`top-nav ${menuOpen ? "is-open" : ""}`} aria-label="Hlavní navigace">
-              <a
-                href="#portfolio-cards"
-                onClick={(event) => {
-                  scrollToPortfolioCenter(event);
-                  setMenuOpen(false);
-                }}
-              >
-                {content.nav.portfolio}
-              </a>
-              <a href="#case-studies" onClick={() => setMenuOpen(false)}>{content.nav.caseStudies}</a>
-              <Link href="/studio" onClick={() => setMenuOpen(false)}>{content.nav.studio}</Link>
+              <Link href="/foto-videoprodukce" onClick={() => setMenuOpen(false)}>{content.nav.video}</Link>
+              <Link href="/podcast" onClick={() => setMenuOpen(false)}>{content.nav.podcast}</Link>
+              <Link href="/pronajem-studia" onClick={() => setMenuOpen(false)}>{content.nav.rental}</Link>
+              <Link href="/portfolio" onClick={() => setMenuOpen(false)}>Portfolio</Link>
               <a href="#contact-form" onClick={() => setMenuOpen(false)}>{content.nav.contact}</a>
             </nav>
             <div className="topbar-actions">
@@ -861,7 +966,7 @@ export default function Home() {
           <div className="my-auto grid items-end gap-8 md:grid-cols-[1.5fr_1fr]">
             <div className="scroll-reveal" data-animate>
               <p className="lang-animate mb-5 text-xs font-bold tracking-[0.25em] text-orange-300 uppercase">{content.label}</p>
-              <h1 className="headline text-7xl leading-[0.85] md:text-[9.5rem] 2xl:text-[11.5rem]" style={{ transform: `translateY(${heroOffset}px)` }}>
+              <h1 className="headline hero-title" style={{ transform: `translateY(${heroOffset}px)` }}>
                 <span className="hero-line lang-animate block">{content.heroTop}</span>
                 <span className="hero-line lang-animate block text-orange-300">{content.heroBottom}</span>
               </h1>
@@ -871,11 +976,17 @@ export default function Home() {
                   {content.ctaPrimary}
                   <span aria-hidden>↗</span>
                 </a>
-                <a href="#portfolio-cards" className="btn-secondary btn-fx lang-animate" onClick={scrollToPortfolioCenter}>
+                <a href="#sluzby" className="btn-secondary btn-fx lang-animate">
                   {content.ctaSecondary}
                   <span aria-hidden>→</span>
                 </a>
               </div>
+              <p className="hero-proof lang-animate">
+                {content.heroProof}{" "}
+                <Link href="/case-study/nikk-services">
+                  {content.heroProofLink} <span aria-hidden>→</span>
+                </Link>
+              </p>
             </div>
 
             <div className="scroll-reveal" data-animate>
@@ -917,7 +1028,39 @@ export default function Home() {
           <LogoCarousel className="mt-16 mb-10" label={content.clientsLabel} />
         </section>
 
-        <section className="mx-auto mt-20 w-full max-w-6xl 2xl:max-w-[1400px] px-5 md:px-10" id="case-studies">
+        <section className="mx-auto mt-20 w-full max-w-6xl px-5" id="sluzby">
+          <div className="mb-8 scroll-reveal lang-animate" data-animate>
+            <p className="text-xs font-bold tracking-[0.26em] text-orange-300 uppercase">{content.servicesSection.eyebrow}</p>
+            <h2 className="headline mt-3 text-5xl md:text-7xl">{content.servicesSection.title}</h2>
+          </div>
+          <div className="service-cards">
+            {content.servicesSection.items.map((item) => (
+              <Link className="service-card scroll-reveal lang-animate" data-animate href={item.href} key={item.href}>
+                <div className="service-card-head">
+                  <span className="service-card-icon">
+                    <ServiceIcon
+                      kind={item.href === "/podcast" ? "podcast" : item.href === "/pronajem-studia" ? "studio" : "video"}
+                    />
+                  </span>
+                  <h3>{item.title}</h3>
+                </div>
+                <p className="service-card-lead">{item.lead}</p>
+                <ul>
+                  {item.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+                <p className="service-card-note">{item.note}</p>
+                <span className="btn-secondary btn-fx service-card-cta">
+                  {item.cta}
+                  <span aria-hidden>→</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto mt-20 w-full max-w-6xl px-5" id="case-studies">
           <div className="mb-8 scroll-reveal lang-animate" data-animate>
             <p className="text-xs font-bold tracking-[0.26em] text-orange-300 uppercase">{content.caseStudiesSection.eyebrow}</p>
             <h2 className="headline mt-3 text-5xl md:text-7xl">{content.caseStudiesSection.title}</h2>
@@ -1004,30 +1147,35 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mx-auto mt-20 w-full max-w-6xl 2xl:max-w-[1400px] px-5 md:px-10" id="showreel">
+        <section className="mx-auto mt-20 w-full max-w-6xl px-5" id="showreel">
           <div className="mb-10 scroll-reveal" data-animate>
             <p className="lang-animate text-xs tracking-[0.26em] text-zinc-300 uppercase">{content.showreelLabel}</p>
             <h2 className="headline lang-animate mt-3 text-5xl md:text-7xl">{content.showreelTitle}</h2>
           </div>
-          <div className="grid gap-5 md:grid-cols-3" id="portfolio-cards">
-            {content.showreelItems.map((item, idx) => (
-              <Link
-                className="showreel-card tilt-target scroll-reveal lang-animate"
-                data-animate
-                data-tilt
-                key={item.title}
-                href={item.href}
-                aria-label={item.title}
-                style={{ transitionDelay: `${idx * 120}ms` }}
-              >
-                <Image alt="" className="showreel-preview" fill sizes="(max-width: 768px) 100vw, 33vw" src={item.image} />
-                <span className="sr-only">{item.title}</span>
-              </Link>
-            ))}
+          <div className="studio-services work-cards-3" id="portfolio-cards">
+            {content.showreelItems.map((item) => {
+              const slug = item.href.includes("eventove") ? "eventove" : item.href.includes("reklamni") ? "reklamni" : "firemni";
+              return (
+                <WorkCard
+                  href={item.href}
+                  image={`/images/posters/hover/${slug}.jpg`}
+                  key={item.href}
+                  label={item.title}
+                  text={item.meta}
+                  title={item.title}
+                  video={`/video/hover/${slug}.mp4`}
+                />
+              );
+            })}
+          </div>
+          <div className="mt-8">
+            <Link className="btn-secondary btn-fx" href="/portfolio">
+              {content.portfolioCta} <span aria-hidden>→</span>
+            </Link>
           </div>
         </section>
 
-        <section className="mx-auto mt-24 w-full max-w-6xl 2xl:max-w-[1400px] px-5 md:px-10">
+        <section className="mx-auto mt-24 w-full max-w-6xl px-5">
           <div className="scroll-reveal is-visible">
             <p className="text-xs tracking-[0.26em] text-zinc-300 uppercase">{content.aboutLabel}</p>
             <h2 className="headline mt-3 text-5xl md:text-7xl">{content.aboutTitle}</h2>
@@ -1078,7 +1226,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mx-auto mt-24 w-full max-w-6xl 2xl:max-w-[1400px] px-5 md:px-10">
+        <section className="mx-auto mt-24 w-full max-w-6xl px-5">
           <article className="process-shell scroll-reveal lang-animate" data-animate>
             <h2 className="headline text-4xl md:text-6xl">{content.processTitle}</h2>
             <div className="process-grid mt-7">
@@ -1092,7 +1240,7 @@ export default function Home() {
           </article>
         </section>
 
-        <section className="mx-auto mt-24 w-full max-w-6xl 2xl:max-w-[1400px] px-5 md:px-10" id="contact-form">
+        <section className="mx-auto mt-24 w-full max-w-6xl px-5" id="contact-form">
           <article className="cta-shell scroll-reveal lang-animate" data-animate>
             <h2 className="headline text-4xl md:text-7xl">{content.contactTitle}</h2>
             <p className="mt-4 text-zinc-200">{content.contactLead}</p>

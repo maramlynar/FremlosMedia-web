@@ -3,15 +3,14 @@ import { Bebas_Neue, Manrope } from "next/font/google";
 import "./globals.css";
 import { OG_IMAGE } from "@/lib/seo";
 import { ConsentBar } from "./ConsentBar";
-import { FooterLinks } from "./FooterLinks";
-import { InstagramLink } from "./InstagramLink";
+import { SiteFooter } from "./SiteFooter";
 import { SiteTracking } from "./SiteTracking";
 
 const siteUrl = "https://www.kukinmedia.cz";
 
 const HOME_TITLE = "Videoprodukce Brno | KUKIN Media";
 const HOME_DESCRIPTION =
-  "Videoprodukce z Brna. Natáčíme firemní, reklamní a eventová videa, aftermovie, podcasty i záběry z FPV dronu. Jezdíme po celé ČR i EU.";
+  "Videoprodukce z Brna. Natáčíme firemní, reklamní a eventová videa, aftermovie, podcasty i záběry z FPV dronu. Jezdíme po celé Evropě.";
 
 const heading = Bebas_Neue({
   variable: "--font-heading",
@@ -104,7 +103,7 @@ export default function RootLayout({
     areaServed: [
       { "@type": "City", name: "Brno" },
       { "@type": "Country", name: "Česko" },
-      { "@type": "Place", name: "Evropská unie" },
+      { "@type": "Continent", name: "Evropa" },
     ],
     sameAs: [
       "https://www.instagram.com/kukinmedia/",
@@ -135,10 +134,7 @@ export default function RootLayout({
       <body className={`${heading.variable} ${body.variable} antialiased`}>
         <div className="site-shell">
           <div className="site-content">{children}</div>
-          <footer className="site-footer">
-            <InstagramLink />
-            <FooterLinks />
-          </footer>
+          <SiteFooter />
         </div>
         <ConsentBar />
         <SiteTracking />
