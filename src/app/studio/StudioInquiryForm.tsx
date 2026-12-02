@@ -30,6 +30,7 @@ const EMPTY = {
   phone: "",
   option: "pilot" as OptionId,
   date: "",
+  time: "",
   message: "",
   website: "",
 };
@@ -45,13 +46,19 @@ const MESSAGE_HINT: Record<OptionId, string> = {
   jine: "Napiš, co máš v hlavě…",
 };
 
-// "2026-12-16T14:00" from the date-and-time field becomes "16. 12. 2026 14:00"
-// in the inquiry e-mail.
-function formatDate(value: string) {
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/);
-  if (!match) return value;
-  const [, year, month, day, time] = match;
-  return `${Number(day)}. ${Number(month)}. ${year}${time ? ` ${time}` : ""}`;
+// Start times every 15 minutes while the studio is open, 8:00 to 20:00. A
+// select instead of the browser's time picker, which in Chrome offers minutes
+// counted from the current time (12, 27, 42…).
+const TIMES = Array.from({ length: 49 }, (_, index) => {
+  const minutes = 8 * 60 + index * 15;
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
+});
+
+// "2026-12-16" and "14:00" become "16. 12. 2026 14:00" in the inquiry e-mail.
+function formatWhen(date: string, time: string) {
+  const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const day = match ? `${Number(match[3])}. ${Number(match[2])}. ${match[1]}` : date;
+  return [day, time].filter(Boolean).join(" ");
 }
 
 export function StudioInquiryForm() {
@@ -115,7 +122,7 @@ export function StudioInquiryForm() {
           company: "",
           category: `Studio: ${option.label.replace(/ /g, " ")}`,
           budget: "",
-          deadline: formatDate(data.date),
+          deadline: formatWhen(data.date, data.time),
           message: data.message,
           website: data.website,
         }),
@@ -163,16 +170,10 @@ export function StudioInquiryForm() {
         </select>
       </label>
 
-      <div className="form-row">
-        <label>
-          Jméno
-          <input autoComplete="name" onChange={setField("name")} required type="text" value={data.name} />
-        </label>
-        <label>
-          Kdy by se ti hodilo <span className="studio-form-optional">(nepovinné)</span>
-          <input onChange={setField("date")} step={900} type="datetime-local" value={data.date} />
-        </label>
-      </div>
+      <label>
+        Jméno
+        <input autoComplete="name" onChange={setField("name")} required type="text" value={data.name} />
+      </label>
 
       <div className="form-row">
         <label>
@@ -197,6 +198,24 @@ export function StudioInquiryForm() {
         </label>
       </div>
       <p className="form-hint">Stačí e-mail nebo&nbsp;telefon, ať se&nbsp;ti můžeme ozvat.</p>
+
+      <div className="form-row">
+        <label>
+          Den <span className="studio-form-optional">(nepovinné)</span>
+          <input onChange={setField("date")} type="date" value={data.date} />
+        </label>
+        <label>
+          Čas začátku <span className="studio-form-optional">(nepovinné)</span>
+          <select onChange={setField("time")} value={data.time}>
+            <option value="">Vyber čas</option>
+            {TIMES.map((time) => (
+              <option key={time} value={time}>
+                {time}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       <label>
         Zpráva <span className="studio-form-optional">(nepovinné)</span>

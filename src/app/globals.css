@@ -3140,7 +3140,8 @@ video:not([controls]) {
     align-items: start;
   }
 }
-.studio-form > label + .form-row {
+.studio-form > label + .form-row,
+.studio-form > label + label {
   margin-top: 16px;
 }
 /* Call / inquiry bar at the bottom of phones (StickyContactBar). */
