@@ -1236,7 +1236,7 @@ export default function Home() {
             <h2 className="headline text-4xl md:text-6xl">{content.processTitle}</h2>
             <div className="process-grid mt-7">
               {content.process.map((step, idx) => (
-                <article className="process-card" key={step}>
+                <article className="process-card" key={step} style={{ "--i": idx } as React.CSSProperties}>
                   <p className="process-num">{idx + 1}</p>
                   <p className="process-text">{step}</p>
                 </article>
