@@ -3188,7 +3188,8 @@ video:not([controls]) {
     display: none;
   }
 }
-.form-hint {
+.form-hint,
+.contact-form p.form-hint {
   margin: -2px 0 16px;
   color: #b8b3ae;
   font-size: 0.8rem;

@@ -45,6 +45,15 @@ const MESSAGE_HINT: Record<OptionId, string> = {
   jine: "Napiš, co máš v hlavě…",
 };
 
+// "2026-12-16T14:00" from the date-and-time field becomes "16. 12. 2026 14:00"
+// in the inquiry e-mail.
+function formatDate(value: string) {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/);
+  if (!match) return value;
+  const [, year, month, day, time] = match;
+  return `${Number(day)}. ${Number(month)}. ${year}${time ? ` ${time}` : ""}`;
+}
+
 export function StudioInquiryForm() {
   const [data, setData] = useState(EMPTY);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -106,7 +115,7 @@ export function StudioInquiryForm() {
           company: "",
           category: `Studio: ${option.label.replace(/ /g, " ")}`,
           budget: "",
-          deadline: data.date,
+          deadline: formatDate(data.date),
           message: data.message,
           website: data.website,
         }),
@@ -161,7 +170,7 @@ export function StudioInquiryForm() {
         </label>
         <label>
           Kdy by se ti hodilo <span className="studio-form-optional">(nepovinné)</span>
-          <input onChange={setField("date")} type="date" value={data.date} />
+          <input onChange={setField("date")} step={900} type="datetime-local" value={data.date} />
         </label>
       </div>
 
