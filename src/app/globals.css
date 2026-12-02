@@ -2254,6 +2254,11 @@ video:not([controls]) {
 
 .logo-carousel__viewport {
   overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Vertical swipes still scroll the page; horizontal ones drag the strip. */
+  touch-action: pan-y;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
 }
@@ -2264,11 +2269,11 @@ video:not([controls]) {
   list-style: none;
   margin: 0;
   padding: 0;
-  animation: marquee 70s linear infinite;
+  will-change: transform;
 }
 
-.logo-carousel:hover .logo-carousel__track {
-  animation-play-state: paused;
+.logo-carousel__viewport.is-dragging {
+  cursor: grabbing;
 }
 
 .logo-carousel__item {
@@ -2303,18 +2308,6 @@ video:not([controls]) {
   letter-spacing: 0.06em;
   color: #e7ebf0;
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .logo-carousel__track {
-    animation: none;
-    flex-wrap: wrap;
-    justify-content: center;
-    width: auto;
-  }
-  .logo-carousel__item[aria-hidden="true"] {
-    display: none;
-  }
 }
 
 /* Featured case study (NIKK) on the homepage: a wide team photo as the
