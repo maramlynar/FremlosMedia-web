@@ -21,6 +21,7 @@ type PageCopy = {
     caseStudies: string;
     contact: string;
   };
+  heroKicker: string;
   heroTop: string;
   heroBottom: string;
   heroLead: string;
@@ -97,6 +98,7 @@ const copy: Record<Language, PageCopy> = {
       caseStudies: "Case studies",
       contact: "Kontakt",
     },
+    heroKicker: "Videoprodukce a\u00a0podcasty Brno",
     heroTop: "Vizuál, který",
     heroBottom: "prodává za\u00a0vás.",
     heroLead: "Reklamní, eventová a\u00a0firemní videa, focení a\u00a0podcasty na\u00a0klíč, od\u00a0nápadu po\u00a0finální střih.",
@@ -269,6 +271,7 @@ const copy: Record<Language, PageCopy> = {
       caseStudies: "Case studies",
       contact: "Contact",
     },
+    heroKicker: "Video production and podcasts in Brno",
     heroTop: "Visuals that",
     heroBottom: "sell for you.",
     heroLead: "Commercial, event and corporate videos, photography and turnkey podcasts, from the first idea to the final cut.",
@@ -429,6 +432,7 @@ const copy: Record<Language, PageCopy> = {
       caseStudies: "Case studies",
       contact: "Kontakt",
     },
+    heroKicker: "Videoproduktion und Podcasts in Brünn",
     heroTop: "Bilder, die",
     heroBottom: "für dich verkaufen.",
     heroLead: "Werbe-, Event- und Unternehmensvideos, Fotografie und Podcasts aus einer Hand, von der Idee bis zum finalen Schnitt.",
@@ -967,6 +971,7 @@ export default function Home() {
             <div className="scroll-reveal" data-animate>
               <p className="lang-animate mb-5 text-xs font-bold tracking-[0.25em] text-orange-300 uppercase">{content.label}</p>
               <h1 className="headline hero-title" style={{ transform: `translateY(${heroOffset}px)` }}>
+                <span className="hero-kicker lang-animate">{content.heroKicker}</span>
                 <span className="hero-line lang-animate block">{content.heroTop}</span>
                 <span className="hero-line lang-animate block text-orange-300">{content.heroBottom}</span>
               </h1>

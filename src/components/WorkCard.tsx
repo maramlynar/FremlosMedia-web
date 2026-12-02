@@ -41,6 +41,7 @@ export function WorkCard({
       <div className="studio-service-photo">
         {video ? (
           <video
+            aria-label={title}
             className="work-card-video"
             loop
             muted
@@ -51,7 +52,7 @@ export function WorkCard({
             src={video}
           />
         ) : (
-          <Image alt="" fill sizes="(max-width: 900px) 100vw, 25vw" src={image} />
+          <Image alt={title} fill sizes="(max-width: 900px) 100vw, 25vw" src={image} />
         )}
       </div>
       <h3>{title}</h3>

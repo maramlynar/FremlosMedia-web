@@ -14,6 +14,7 @@ import {
   type FaqItem,
   type PriceRow,
 } from "@/components/ServicePage";
+import { AREA_SERVED, breadcrumbs, JsonLd, SITE_URL, STUDIO_BUSINESS, STUDIO_ID } from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/seo";
 import { StickyContactBar } from "../StickyContactBar";
 
@@ -105,13 +106,37 @@ function BookingButton({ className = "btn-primary" }: { className?: string }) {
 export default function RentalPage() {
   return (
     <main className="studio-page">
+      <JsonLd data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            STUDIO_BUSINESS,
+            {
+              "@type": "Service",
+              name: "Pronájem studia Brno",
+              serviceType: "Pronájem foto a video studia",
+              description: "Foto a video studio v Brně k pronájmu na hodiny, půl dne nebo celý den. Světla, fotoplátna a podcast kout v ceně.",
+              url: `${SITE_URL}/pronajem-studia`,
+              provider: { "@id": STUDIO_ID },
+              areaServed: AREA_SERVED[0],
+              offers: [
+                { "@type": "Offer", name: "Hodina", price: "800", priceCurrency: "CZK" },
+                { "@type": "Offer", name: "Půl dne (4 hodiny)", price: "2500", priceCurrency: "CZK" },
+                { "@type": "Offer", name: "Celý den (8 hodin)", price: "3900", priceCurrency: "CZK" },
+              ],
+            },
+            breadcrumbs([
+              ["KUKIN Media", "/"],
+              ["Pronájem studia", "/pronajem-studia"],
+            ]),
+          ],
+        }} />
       <section className="studio-hero">
         <HeroBackground image="/studio/images/gallery/zakulisi-studio.jpg" position="40% center" />
         <ServiceTopbar brand="studio" />
 
         <div className="studio-hero-inner">
-          <Eyebrow>Pronájem studia · Brno</Eyebrow>
           <h1 className="headline studio-hero-title studio-hero-title-long">
+            <span className="hero-kicker">Pronájem studia Brno</span>
             Studio
             <span>k&nbsp;pronájmu.</span>
           </h1>

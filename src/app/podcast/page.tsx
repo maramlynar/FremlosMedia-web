@@ -12,6 +12,7 @@ import {
   type FaqItem,
   type PriceRow,
 } from "@/components/ServicePage";
+import { AREA_SERVED, breadcrumbs, JsonLd, SITE_URL, STUDIO_BUSINESS, STUDIO_ID } from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/seo";
 import { StickyContactBar } from "../StickyContactBar";
 
@@ -37,28 +38,28 @@ const heroFacts: Array<[string, string]> = [
 
 const benefits = [
   {
-    title: "Kompletní produkce",
+    title: "Kompletní produkce podcastu",
     text: "Kameraman, světla, zvuk i\u00a0střih. Ty si jen sedneš k\u00a0mikrofonu a\u00a0mluvíš.",
   },
   {
     title: "Videa na\u00a0sítě",
-    text: "Z\u00a0dílu nastříháme krátká videa na\u00a0výšku pro\u00a0Instagram, TikTok nebo\u00a0YouTube Shorts.",
+    text: "Z\u00a0každého dílu podcastu nastříháme krátká videa na\u00a0výšku pro\u00a0Instagram, TikTok nebo\u00a0YouTube Shorts.",
   },
   {
     title: "Hotovo do\u00a07\u00a0dní",
-    text: "Hotový díl dodáme do\u00a0týdne. Spěcháš? Expresně ho máš do\u00a048\u00a0hodin.",
+    text: "Hotový díl podcastu dodáme do\u00a0týdne. Spěcháš? Expresně ho máš do\u00a048\u00a0hodin.",
   },
   {
     title: "Za\u00a0studiem je produkce",
-    text: "Točíme i\u00a0reklamy a\u00a0firemní videa. Podcast tak vypadá jako značka, ne jako call z\u00a0obýváku.",
+    text: "Točíme i\u00a0reklamy a\u00a0firemní videa. Podcast tak vypadá profi, ne\u00a0jak call z\u00a0obýváku.",
   },
 ];
 
 const steps = [
   ["Napíšeš nám", "Pár vět o\u00a0tom, o\u00a0čem má podcast být. Ozveme se\u00a0do\u00a024\u00a0hodin."],
   ["Domluvíme termín", "Rezervaci potvrdíš zálohou 50\u00a0%. Storno je zdarma do\u00a048\u00a0hodin předem."],
-  ["Natočíme", "Přijdeš do\u00a0studia na\u00a0Cejlu. Technika je připravená, ty jen mluvíš."],
-  ["Dodáme", "Do\u00a07\u00a0dní máš hotový díl a\u00a0podle balíčku i\u00a0videa na\u00a0sítě."],
+  ["Natočíme", "Přijdeš do\u00a0podcast studia na\u00a0Cejlu. Technika je připravená, ty jen mluvíš."],
+  ["Dodáme", "Do\u00a07\u00a0dní máš hotový díl podcastu a\u00a0podle balíčku i\u00a0videa na\u00a0sítě."],
 ];
 
 type Plan = {
@@ -142,8 +143,8 @@ const faq: FaqItem[] = [
     a: "Nejsme plátci DPH, takže ceny v\u00a0ceníku jsou konečné.",
   },
   {
-    q: "Kde studio najdu?",
-    a: "Na\u00a0Cejlu 29/76 v\u00a0Brně, kousek od\u00a0centra.",
+    q: "Kde v Brně podcast natáčíte?",
+    a: "V\u00a0našem podcast studiu na\u00a0Cejlu 29/76 v\u00a0Brně, kousek od\u00a0centra. Kamery, světla i\u00a0mikrofony jsou připravené, stačí přijít.",
   },
 ];
 
@@ -161,13 +162,37 @@ const formOptions: InquiryOption[] = [
 export default function PodcastPage() {
   return (
     <main className="studio-page">
+      <JsonLd data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            STUDIO_BUSINESS,
+            {
+              "@type": "Service",
+              name: "Podcast na klíč v Brně",
+              serviceType: "Natáčení podcastu",
+              description: "Podcast studio v Brně: kameraman, světla, zvuk, střih i videa na sítě. Hotový díl do 7 dní.",
+              url: `${SITE_URL}/podcast`,
+              provider: { "@id": STUDIO_ID },
+              areaServed: AREA_SERVED[0],
+              offers: [
+                { "@type": "Offer", name: "Pilot", price: "4990", priceCurrency: "CZK" },
+                { "@type": "Offer", name: "Jeden díl", price: "9990", priceCurrency: "CZK" },
+                { "@type": "Offer", name: "Série, 2 díly měsíčně", price: "14990", priceCurrency: "CZK" },
+              ],
+            },
+            breadcrumbs([
+              ["KUKIN Media", "/"],
+              ["Podcast", "/podcast"],
+            ]),
+          ],
+        }} />
       <section className="studio-hero">
         <HeroBackground image="/studio/images/gallery/podcast-sirka.jpg" position="76% center" video="/studio/video/herovideo1.mp4" />
         <ServiceTopbar brand="studio" />
 
         <div className="studio-hero-inner">
-          <Eyebrow>Podcast studio · Brno</Eyebrow>
           <h1 className="headline studio-hero-title">
+            <span className="hero-kicker">Podcast studio Brno</span>
             Podcast
             <span>na&nbsp;klíč.</span>
           </h1>
@@ -192,7 +217,7 @@ export default function PodcastPage() {
           <Eyebrow>Proč podcast u&nbsp;nás</Eyebrow>
           <h2 className="headline mt-3 text-5xl md:text-7xl">Ty řešíš co, my řešíme jak.</h2>
           <p>
-            Víš, že&nbsp;je čas začít točit, ale&nbsp;nemáš na&nbsp;to čas, techniku ani střihače? Přesně tohle za&nbsp;tebe vyřešíme.
+            Chceš vlastní podcast, ale&nbsp;nemáš čas, techniku ani střihače? Přesně tohle za&nbsp;tebe vyřešíme.
           </p>
         </div>
         <ul className="podcast-why">
@@ -211,35 +236,39 @@ export default function PodcastPage() {
       <section className="studio-section" id="galerie">
         <div className="studio-section-heading">
           <Eyebrow>Ze&nbsp;studia</Eyebrow>
-          <h2 className="headline mt-3 text-5xl md:text-7xl">Takhle to u&nbsp;nás vypadá.</h2>
-          <p>Podcast kout, fotoplátna, světla a&nbsp;kamery. Všechno připravené na&nbsp;jednom místě na&nbsp;Cejlu.</p>
+          <h2 className="headline mt-3 text-5xl md:text-7xl">Takhle u&nbsp;nás vzniká podcast.</h2>
+          <p>Kamery, světla a&nbsp;mikrofony jsou připravené. Ty si sedneš ke&nbsp;stolu a&nbsp;mluvíš.</p>
         </div>
-        <div className="studio-space">
-          <figure>
-            <Image
-              alt="Celý prostor KUKIN Studia se světly, kamerami a stěnou s policemi"
-              height={1200}
-              sizes="(max-width: 900px) 100vw, 760px"
-              src="/studio/images/gallery/zakulisi-studio.jpg"
-              width={1800}
-            />
-          </figure>
-          <figure>
-            <Image
-              alt="Bílé fotoplátno se světly při focení ve studiu"
-              height={1800}
-              sizes="(max-width: 900px) 100vw, 400px"
-              src="/studio/images/gallery/platno-celek.jpg"
-              width={1200}
-            />
-          </figure>
+        <div className="podcast-gallery">
+          <Image
+            alt="Podcast u kulatého stolu v KUKIN Studiu v Brně"
+            className="podcast-gallery-main"
+            height={1200}
+            sizes="(max-width: 900px) 100vw, 66vw"
+            src="/studio/images/gallery/podcast-sirka.jpg"
+            width={1800}
+          />
+          <Image
+            alt="Host podcastu u mikrofonu"
+            height={1200}
+            sizes="(max-width: 900px) 100vw, 33vw"
+            src="/studio/images/gallery/podcast-detail.jpg"
+            width={1800}
+          />
+          <Image
+            alt="Podcastový rozhovor ve studiu"
+            height={1200}
+            sizes="(max-width: 900px) 100vw, 33vw"
+            src="/studio/images/gallery/podcast-host.jpg"
+            width={1800}
+          />
         </div>
       </section>
 
       <section className="studio-section" id="jak-to-funguje">
         <article className="studio-panel">
           <Eyebrow>Jak&nbsp;to funguje</Eyebrow>
-          <h2 className="headline mt-3 text-5xl md:text-7xl">Od&nbsp;nápadu k&nbsp;dílu za&nbsp;týden.</h2>
+          <h2 className="headline mt-3 text-5xl md:text-7xl">Od&nbsp;nápadu k&nbsp;podcastu za&nbsp;týden.</h2>
           <div className="studio-process-grid">
             {steps.map(([title, text], index) => (
               <article className="studio-process-card studio-step" key={title}>
@@ -257,7 +286,7 @@ export default function PodcastPage() {
           <Eyebrow>Ceník podcastů 2026</Eyebrow>
           <h2 className="headline mt-3 text-5xl md:text-7xl">Vyber si, jak&nbsp;začneš.</h2>
           <p>
-            Díl do&nbsp;60&nbsp;minut, kameraman, střih a&nbsp;dodání jsou vždy v&nbsp;ceně. Nejsme plátci DPH, takže ceny jsou konečné.
+            Díl podcastu do&nbsp;60&nbsp;minut, kameraman, střih a&nbsp;dodání jsou vždy v&nbsp;ceně. Nejsme plátci DPH, takže ceny jsou konečné.
           </p>
         </div>
 
@@ -285,7 +314,7 @@ export default function PodcastPage() {
           ))}
         </div>
 
-        <article className="studio-panel studio-price-panel">
+        <article className="studio-panel studio-price-panel studio-price-panel-solo">
           <div className="studio-price-main">
             <Eyebrow>Příplatky k&nbsp;podcastu</Eyebrow>
             <p className="studio-price-intro">
@@ -293,42 +322,18 @@ export default function PodcastPage() {
             </p>
             <PriceList rows={podcastExtras} />
           </div>
-          <div className="studio-price-photos">
-            <Image
-              alt="Podcast u kulatého stolu ve studiu"
-              className="studio-price-photo-wide"
-              height={1200}
-              sizes="(max-width: 900px) 100vw, 40vw"
-              src="/studio/images/gallery/podcast-sirka.jpg"
-              width={1800}
-            />
-            <Image
-              alt="Host podcastu u mikrofonu"
-              height={1200}
-              sizes="(max-width: 900px) 50vw, 20vw"
-              src="/studio/images/gallery/podcast-detail.jpg"
-              width={1800}
-            />
-            <Image
-              alt="Podcastový rozhovor ve studiu"
-              height={1200}
-              sizes="(max-width: 900px) 50vw, 20vw"
-              src="/studio/images/gallery/podcast-host.jpg"
-              width={1800}
-            />
-          </div>
         </article>
       </section>
 
       <ContactSection
         instagram="kukinstudio"
-        lead={"Stačí pár řádků ve\u00a0formuláři. Ozveme se\u00a0do\u00a024\u00a0hodin, nebo\u00a0zavolej rovnou."}
-        title="Řekni nám, co chceš natočit."
+        lead={"Stačí pár řádků o\u00a0tom, o\u00a0čem má podcast být. Ozveme se\u00a0do\u00a024\u00a0hodin, nebo\u00a0zavolej rovnou."}
+        title={"Řekni nám o\u00a0svém podcastu."}
       >
         <InquiryForm categoryPrefix="Podcast" formId="podcast" optionLabel="Co tě zajímá" options={formOptions} />
       </ContactSection>
 
-      <Faq items={faq} title={"Než\u00a0nám napíšeš."} />
+      <Faq items={faq} title={"Než se\u00a0pustíš do\u00a0podcastu."} />
 
       <StickyContactBar callLabel="Zavolat" ctaHref={PILOT_HREF} ctaLabel={"Pilot za\u00a04\u00a0990\u00a0Kč"} />
     </main>

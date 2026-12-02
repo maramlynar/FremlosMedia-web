@@ -5,6 +5,7 @@ import { HeroBackground } from "@/components/HeroBackground";
 import { WorkCard } from "@/components/WorkCard";
 import { InquiryForm, type InquiryOption } from "@/components/InquiryForm";
 import { ContactSection, Eyebrow, Faq, HeroFacts, ServiceTopbar, type FaqItem } from "@/components/ServicePage";
+import { AREA_SERVED, breadcrumbs, JsonLd, ORG_ID, SITE_URL } from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/seo";
 import { LogoCarousel } from "../LogoCarousel";
 import { StickyContactBar } from "../StickyContactBar";
@@ -90,7 +91,7 @@ const team = [
 
 const faq: FaqItem[] = [
   {
-    q: "Kolik stojí video?",
+    q: "Kolik stojí videoprodukce?",
     a: "Cenu připravíme podle rozsahu: kolik dní se točí, kolik lidí je potřeba na place a kolik verzí videa chceš. Napiš nám a do 24 hodin se ozveme.",
   },
   {
@@ -118,13 +119,31 @@ const formOptions: InquiryOption[] = [
 export default function VideoProductionPage() {
   return (
     <main className="studio-page">
+      <JsonLd data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Service",
+              name: "Videoprodukce Brno",
+              serviceType: "Videoprodukce",
+              description: "Reklamní, eventová a firemní videa a focení pro firmy. Od nápadu a scénáře po finální střih.",
+              url: `${SITE_URL}/foto-videoprodukce`,
+              provider: { "@id": ORG_ID },
+              areaServed: AREA_SERVED,
+            },
+            breadcrumbs([
+              ["KUKIN Media", "/"],
+              ["Videoprodukce", "/foto-videoprodukce"],
+            ]),
+          ],
+        }} />
       <section className="studio-hero">
         <HeroBackground image="/images/posters/showreel-hero.jpg" video="/video/showreel-hero.mp4" />
         <ServiceTopbar brand="media" />
 
         <div className="studio-hero-inner">
-          <Eyebrow>Videoprodukce a&nbsp;focení · Brno</Eyebrow>
           <h1 className="headline studio-hero-title studio-hero-title-long">
+            <span className="hero-kicker">Videoprodukce a&nbsp;focení Brno</span>
             Videoprodukce
             <span>v&nbsp;Brně.</span>
           </h1>

@@ -8,7 +8,7 @@ import { SiteTracking } from "./SiteTracking";
 
 const siteUrl = "https://www.kukinmedia.cz";
 
-const HOME_TITLE = "Videoprodukce Brno | KUKIN Media";
+const HOME_TITLE = "Videoprodukce a podcasty Brno | KUKIN Media";
 const HOME_DESCRIPTION =
   "Videoprodukce z Brna. Natáčíme firemní, reklamní a eventová videa, aftermovie, podcasty i záběry z FPV dronu. Jezdíme po celé Evropě.";
 
@@ -86,6 +86,7 @@ export default function RootLayout({
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
+    "@id": `${siteUrl}/#organization`,
     name: "KUKIN Media",
     description: HOME_DESCRIPTION,
     url: siteUrl,
