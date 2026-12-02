@@ -50,6 +50,7 @@ const sections: LegalSection[] = [
       "Vercel: hosting webu.",
       "Upstash: databáze s evidencí souhlasů.",
       "Resend: odeslání poptávky z formuláře do našeho e-mailu.",
+      "Cal.com: rezervace pronájmu studia (jméno, e-mail, telefon, termín a poznámka). Rezervace se po našem potvrzení zapíše do našeho kalendáře Google.",
       "WEDOS: naše e-mailová schránka.",
       "Google, Microsoft a Meta: jen nástroje, se kterými souhlasíš. Google také po spuštění videa z YouTube.",
       "Účetní, právníci a úřady, pokud je to potřeba.",
@@ -58,7 +59,7 @@ const sections: LegalSection[] = [
   {
     title: "Předání mimo EU",
     text: [
-      "Vercel, Upstash, Resend, Google, Microsoft a Meta mohou údaje zpracovávat i v USA. Předání se opírá o rozhodnutí Evropské komise o odpovídající ochraně (EU–US Data Privacy Framework), pokud je příjemce certifikovaný, jinak o standardní smluvní doložky. Kopii záruk ti na vyžádání poskytneme.",
+      "Vercel, Upstash, Resend, Cal.com, Google, Microsoft a Meta mohou údaje zpracovávat i v USA. Předání se opírá o rozhodnutí Evropské komise o odpovídající ochraně (EU–US Data Privacy Framework), pokud je příjemce certifikovaný, jinak o standardní smluvní doložky. Kopii záruk ti na vyžádání poskytneme.",
     ],
   },
   {

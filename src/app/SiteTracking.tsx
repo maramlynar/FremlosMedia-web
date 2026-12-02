@@ -26,6 +26,7 @@ export function SiteTracking() {
       if (href.startsWith("tel:")) track("click_phone");
       else if (href.startsWith("mailto:")) track("click_email");
       else if (href.startsWith("#poptat-")) track("select_package", { service: href.slice("#poptat-".length) });
+      else if (href.startsWith("https://cal.com/kukin-studio/")) track("select_package", { service: "pronajem-kalendar" });
     };
     // Capture phase: runs even when another handler stops the click.
     document.addEventListener("click", onClick, true);

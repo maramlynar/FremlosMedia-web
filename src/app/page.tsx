@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { track } from "@/lib/tracking";
 import { LogoCarousel } from "./LogoCarousel";
+import { StickyContactBar } from "./StickyContactBar";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent } from "react";
 
 type Language = "cs" | "en" | "de";
@@ -457,8 +458,6 @@ const copy: Record<Language, PageCopy> = {
 
 export default function Home() {
   const [language, setLanguage] = useState<Language>("cs");
-  const [loading, setLoading] = useState(true);
-  const [progress, setProgress] = useState(0);
   const [scrollY, setScrollY] = useState(0);
   const [heroFrameAspectRatio, setHeroFrameAspectRatio] = useState("16 / 9");
   const [showreelOpen, setShowreelOpen] = useState(false);
@@ -466,6 +465,7 @@ export default function Home() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
     company: "",
     category: "eventove-videa",
     budget: "",
@@ -489,22 +489,6 @@ export default function Home() {
   const aboutVideoRefs = useRef<Array<HTMLVideoElement | null>>([]);
 
   useEffect(() => {
-    let value = 0;
-
-    const timer = window.setInterval(() => {
-      value = Math.min(100, value + Math.random() * 16 + 6);
-      setProgress(Math.round(value));
-
-      if (value >= 100) {
-        window.clearInterval(timer);
-        window.setTimeout(() => setLoading(false), 620);
-      }
-    }, 88);
-
-    return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
     if (typeof window === "undefined") {
       return;
     }
@@ -521,7 +505,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (loading || typeof window === "undefined" || !window.location.hash) {
+    if (typeof window === "undefined" || !window.location.hash) {
       return;
     }
 
@@ -536,7 +520,7 @@ export default function Home() {
         block: "start",
       });
     }, 120);
-  }, [loading]);
+  }, []);
 
   useEffect(() => {
     if (!showreelOpen) {
@@ -616,15 +600,17 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (loading || !rootRef.current) {
+    if (!rootRef.current) {
       return;
     }
 
     const ctx = gsap.context(() => {
       const intro = gsap.timeline({ defaults: { ease: "power4.out" } });
       intro
-        .from(".hero-line", { yPercent: 110, duration: 1, stagger: 0.1 })
-        .from(".hero-sub", { y: 35, opacity: 0, duration: 0.7 }, "-=0.65")
+        // Explicit end values: the language animation below starts on the
+        // same elements, and .from() would take its hidden state as the end.
+        .fromTo(".hero-line", { yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.1 })
+        .fromTo(".hero-sub", { y: 35, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 }, "-=0.65")
         // Only the two hero buttons. The end values are explicit, because
         // .from() can pick up a half-finished position and leave them there.
         .fromTo(
@@ -638,10 +624,10 @@ export default function Home() {
     }, rootRef);
 
     return () => ctx.revert();
-  }, [loading]);
+  }, []);
 
   useEffect(() => {
-    if (loading || !rootRef.current) {
+    if (!rootRef.current) {
       return;
     }
 
@@ -654,7 +640,7 @@ export default function Home() {
     }, rootRef);
 
     return () => ctx.revert();
-  }, [language, loading]);
+  }, [language]);
 
   const heroOffset = Math.min(scrollY * 0.16, 120);
   const orbitOffset = Math.min(scrollY * 0.11, 92);
@@ -665,6 +651,11 @@ export default function Home() {
           lead: "Napiš stručně zadání a\u00a0my se\u00a0ozveme do\u00a024\u00a0hodin.",
           name: "Jméno",
           email: "E-mail",
+          phone: "Telefon",
+          contactHint: "Stačí e-mail nebo\u00a0telefon, ať se\u00a0ti můžeme ozvat.",
+          optional: "(nepovinné)",
+          call: "Zavolat",
+          stickyCta: "Poptat natáčení",
           company: "Firma",
           category: "Typ videa",
           budget: "Rozpočet",
@@ -682,6 +673,11 @@ export default function Home() {
             lead: "Beschreibe kurz deine Anfrage und wir melden uns innerhalb von 24 Stunden.",
             name: "Name",
             email: "E-Mail",
+            phone: "Telefon",
+            contactHint: "E-Mail oder Telefon reicht, damit wir uns melden können.",
+            optional: "(optional)",
+            call: "Anrufen",
+            stickyCta: "Anfrage senden",
             company: "Firma",
             category: "Video-Typ",
             budget: "Budget",
@@ -698,6 +694,11 @@ export default function Home() {
           lead: "Share your brief and we will get back within 24 hours.",
           name: "Name",
           email: "E-mail",
+          phone: "Phone",
+          contactHint: "E-mail or phone is enough, so we can get back to you.",
+          optional: "(optional)",
+          call: "Call",
+          stickyCta: "Get a quote",
           company: "Company",
           category: "Video type",
           budget: "Budget",
@@ -746,7 +747,7 @@ export default function Home() {
       }
 
       if (!response.ok || !payload.ok) {
-        throw new Error(payload.message || formCopy.error);
+        throw new Error(formCopy.error);
       }
 
       // The API also says OK to bots caught by the hidden field.
@@ -758,6 +759,7 @@ export default function Home() {
       setFormData({
         name: "",
         email: "",
+        phone: "",
         company: "",
         category: "eventove-videa",
         budget: "",
@@ -802,36 +804,8 @@ export default function Home() {
 
   return (
     <>
-      <div className={`loading-screen ${loading ? "is-active" : ""}`}>
-        <div className="loading-panel loading-panel-left" />
-        <div className="loading-panel loading-panel-right" />
-        <div className="loading-core">
-          <Image
-            alt="KUKIN Media"
-            className="loading-logo"
-            height={800}
-            priority
-            src="/logo/kukin-media-weblogo-v2.png"
-            width={2000}
-          />
-          <p className="loading-percent">{progress}%</p>
-          <div className="loading-bar">
-            <span style={{ width: `${progress}%` }} />
-          </div>
-        </div>
-      </div>
-
       <main className="relative overflow-hidden pb-24" id="top" ref={rootRef}>
         <div className="video-bg-wrap" aria-hidden>
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            className="video-bg"
-            src="https://videos.pexels.com/video-files/854769/854769-hd_1920_1080_30fps.mp4"
-          />
           <div className="video-overlay" />
         </div>
 
@@ -842,7 +816,7 @@ export default function Home() {
         <section className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 pt-7 md:px-10 2xl:max-w-[1400px]">
           <header className="topbar scroll-reveal mb-14 flex items-center justify-between" data-animate>
             <a className="brand-lockup" href="#top">
-              <Image alt="KUKIN Media" className="brand-logo" height={800} src="/logo/kukin-media-weblogo-v2.png" width={2000} />
+              <Image alt="KUKIN Media" className="brand-logo" height={159} priority src="/logo/kukin-media-logo-white.png" width={583} />
             </a>
             <nav className={`top-nav ${menuOpen ? "is-open" : ""}`} aria-label="Hlavní navigace">
               <a
@@ -1155,19 +1129,39 @@ export default function Home() {
                 <div className="form-row mt-6">
                   <label>
                     {formCopy.name}
-                    <input onChange={setField("name")} required type="text" value={formData.name} />
+                    <input autoComplete="name" onChange={setField("name")} required type="text" value={formData.name} />
                   </label>
                   <label>
-                    {formCopy.email}
-                    <input onChange={setField("email")} required type="email" value={formData.email} />
+                    {formCopy.company} <span className="form-optional">{formCopy.optional}</span>
+                    <input autoComplete="organization" onChange={setField("company")} type="text" value={formData.company} />
                   </label>
                 </div>
 
                 <div className="form-row">
                   <label>
-                    {formCopy.company}
-                    <input onChange={setField("company")} type="text" value={formData.company} />
+                    {formCopy.email}
+                    <input
+                      autoComplete="email"
+                      onChange={setField("email")}
+                      required={!formData.phone.trim()}
+                      type="email"
+                      value={formData.email}
+                    />
                   </label>
+                  <label>
+                    {formCopy.phone}
+                    <input
+                      autoComplete="tel"
+                      onChange={setField("phone")}
+                      required={!formData.email.trim()}
+                      type="tel"
+                      value={formData.phone}
+                    />
+                  </label>
+                </div>
+                <p className="form-hint">{formCopy.contactHint}</p>
+
+                <div className="form-row">
                   <label>
                     {formCopy.category}
                     <select onChange={setField("category")} value={formData.category}>
@@ -1197,11 +1191,8 @@ export default function Home() {
                       </option>
                     </select>
                   </label>
-                </div>
-
-                <div className="form-row">
                   <label>
-                    {formCopy.budget}
+                    {formCopy.budget} <span className="form-optional">{formCopy.optional}</span>
                     <select onChange={setField("budget")} value={formData.budget}>
                       <option value="">
                         {language === "cs" ? "Vyber rozpočet" : language === "de" ? "Budget auswählen" : "Select budget"}
@@ -1223,17 +1214,20 @@ export default function Home() {
                       </option>
                     </select>
                   </label>
-                  {formData.category === "eventove-videa" && (
-                    <label>
-                      {formCopy.deadline}
-                      <input onChange={setField("deadline")} type="date" value={formData.deadline} />
-                    </label>
-                  )}
                 </div>
 
+                {formData.category === "eventove-videa" && (
+                  <div className="form-row">
+                    <label>
+                      {formCopy.deadline} <span className="form-optional">{formCopy.optional}</span>
+                      <input onChange={setField("deadline")} type="date" value={formData.deadline} />
+                    </label>
+                  </div>
+                )}
+
                 <label>
-                  {formCopy.message}
-                  <textarea onChange={setField("message")} required rows={5} value={formData.message} />
+                  {formCopy.message} <span className="form-optional">{formCopy.optional}</span>
+                  <textarea onChange={setField("message")} rows={5} value={formData.message} />
                 </label>
 
                 <input
@@ -1268,6 +1262,8 @@ export default function Home() {
           </article>
         </section>
       </main>
+
+      <StickyContactBar callLabel={formCopy.call} ctaHref="#contact-form" ctaLabel={formCopy.stickyCta} />
 
       {showreelOpen && (
         <div

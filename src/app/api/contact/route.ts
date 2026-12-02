@@ -7,6 +7,7 @@ const requestsByIp = new Map<string, number[]>();
 type ContactPayload = {
   name?: string;
   email?: string;
+  phone?: string;
   company?: string;
   category?: string;
   budget?: string;
@@ -35,9 +36,19 @@ function checkRateLimit(ip: string) {
   return fresh.length <= rateLimitMax;
 }
 
+// At least 6 digits, optionally with +, spaces, dashes or brackets.
+function isPhone(value: string) {
+  return /^\+?[\d\s().-]{6,25}$/.test(value) && (value.match(/\d/g)?.length ?? 0) >= 6;
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+}
+
 async function sendViaResend(payload: {
   name: string;
   email: string;
+  phone: string;
   company: string;
   category: string;
   budget: string;
@@ -56,15 +67,19 @@ async function sendViaResend(payload: {
     throw new Error("Missing contact email configuration.");
   }
 
+  const rows: Array<[string, string]> = [
+    ["Name", payload.name],
+    ["Email", payload.email || "-"],
+    ["Phone", payload.phone || "-"],
+    ["Company", payload.company || "-"],
+    ["Category", payload.category],
+    ["Budget", payload.budget || "-"],
+    ["Deadline", payload.deadline || "-"],
+  ];
   const html = `
     <h2>New inquiry</h2>
-    <p><strong>Name:</strong> ${payload.name}</p>
-    <p><strong>Email:</strong> ${payload.email}</p>
-    <p><strong>Company:</strong> ${payload.company || "-"}</p>
-    <p><strong>Category:</strong> ${payload.category}</p>
-    <p><strong>Budget:</strong> ${payload.budget || "-"}</p>
-    <p><strong>Deadline:</strong> ${payload.deadline || "-"}</p>
-    <p><strong>Message:</strong><br/>${payload.message.replace(/\n/g, "<br/>")}</p>
+    ${rows.map(([label, value]) => `<p><strong>${label}:</strong> ${escapeHtml(value)}</p>`).join("\n")}
+    <p><strong>Message:</strong><br/>${escapeHtml(payload.message || "-").replace(/\n/g, "<br/>")}</p>
   `;
 
   const response = await fetch("https://api.resend.com/emails", {
@@ -77,7 +92,8 @@ async function sendViaResend(payload: {
       from,
       to: [to],
       subject: `New inquiry: ${payload.category}`,
-      reply_to: payload.email,
+      // Replies go to the client when they left an e-mail address.
+      ...(payload.email ? { reply_to: payload.email } : {}),
       html,
     }),
   });
@@ -109,24 +125,31 @@ export async function POST(request: NextRequest) {
 
   const name = clean(body.name, 120);
   const email = clean(body.email, 160);
+  const phone = clean(body.phone, 40);
   const company = clean(body.company, 140);
   const category = clean(body.category, 80);
   const budget = clean(body.budget, 80);
   const deadline = clean(body.deadline, 40);
   const message = clean(body.message, 4000);
 
-  if (!name || !email || !message) {
-    return NextResponse.json({ ok: false, message: "Name, email and message are required." }, { status: 400 });
+  // A name and one way to reach the client are required, the rest is optional.
+  if (!name || (!email && !phone)) {
+    return NextResponse.json({ ok: false, message: "Name and an e-mail or phone are required." }, { status: 400 });
   }
 
-  if (!isEmail(email)) {
+  if (email && !isEmail(email)) {
     return NextResponse.json({ ok: false, message: "Invalid email." }, { status: 400 });
+  }
+
+  if (phone && !isPhone(phone)) {
+    return NextResponse.json({ ok: false, message: "Invalid phone." }, { status: 400 });
   }
 
   try {
     const delivery = await sendViaResend({
       name,
       email,
+      phone,
       company,
       category,
       budget,
@@ -135,7 +158,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (delivery.mode === "log-only") {
-      console.info("[contact] log-only submission", { name, email, company, category, budget, deadline, message });
+      console.info("[contact] log-only submission", { name, email, phone, company, category, budget, deadline, message });
       return NextResponse.json(
         { ok: true, message: "Accepted in log-only mode (CONTACT_ALLOW_LOG_ONLY=true)." },
         { status: 202 }

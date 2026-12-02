@@ -77,18 +77,8 @@ export function StudioInquiryForm() {
     pick(window.location.hash);
     document.addEventListener("click", onClick);
 
-    // While the form is on screen the sticky mobile button would only cover
-    // it, so the page hides that button (see .studio-sticky-cta in CSS).
-    const root = document.documentElement;
-    const observer = new IntersectionObserver(([entry]) => {
-      root.dataset.studioFormVisible = entry.isIntersecting ? "true" : "false";
-    });
-    if (formRef.current) observer.observe(formRef.current);
-
     return () => {
       document.removeEventListener("click", onClick);
-      observer.disconnect();
-      delete root.dataset.studioFormVisible;
     };
   }, []);
 
@@ -105,10 +95,6 @@ export function StudioInquiryForm() {
     setFeedback("");
 
     const option = STUDIO_OPTIONS.find((item) => item.id === data.option)!;
-    // The API has no phone field, so the phone number goes at the top of the
-    // message, where it is the first thing the team sees.
-    const message = [data.phone ? `Telefon: ${data.phone}` : "", data.message].filter(Boolean).join("\n\n");
-
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -116,11 +102,12 @@ export function StudioInquiryForm() {
         body: JSON.stringify({
           name: data.name,
           email: data.email,
+          phone: data.phone,
           company: "",
           category: `Studio: ${option.label.replace(/ /g, " ")}`,
           budget: "",
           deadline: data.date,
-          message,
+          message: data.message,
           website: data.website,
         }),
       });
@@ -173,28 +160,40 @@ export function StudioInquiryForm() {
           <input autoComplete="name" onChange={setField("name")} required type="text" value={data.name} />
         </label>
         <label>
-          E-mail
-          <input autoComplete="email" onChange={setField("email")} required type="email" value={data.email} />
-        </label>
-      </div>
-
-      <div className="form-row">
-        <label>
-          Telefon <span className="studio-form-optional">(nepovinné)</span>
-          <input autoComplete="tel" onChange={setField("phone")} type="tel" value={data.phone} />
-        </label>
-        <label>
           Kdy by se ti hodilo <span className="studio-form-optional">(nepovinné)</span>
           <input onChange={setField("date")} type="date" value={data.date} />
         </label>
       </div>
 
+      <div className="form-row">
+        <label>
+          E-mail
+          <input
+            autoComplete="email"
+            onChange={setField("email")}
+            required={!data.phone.trim()}
+            type="email"
+            value={data.email}
+          />
+        </label>
+        <label>
+          Telefon
+          <input
+            autoComplete="tel"
+            onChange={setField("phone")}
+            required={!data.email.trim()}
+            type="tel"
+            value={data.phone}
+          />
+        </label>
+      </div>
+      <p className="form-hint">Stačí e-mail nebo&nbsp;telefon, ať se&nbsp;ti můžeme ozvat.</p>
+
       <label>
-        Zpráva
+        Zpráva <span className="studio-form-optional">(nepovinné)</span>
         <textarea
           onChange={setField("message")}
           placeholder={MESSAGE_HINT[data.option]}
-          required
           rows={4}
           value={data.message}
         />

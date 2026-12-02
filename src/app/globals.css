@@ -81,6 +81,8 @@ body {
   color: var(--orange);
 }
 
+
+
 .video-bg-wrap {
   position: fixed;
   inset: 0;
@@ -149,7 +151,7 @@ body {
 }
 
 .brand-logo {
-  width: min(42vw, 220px);
+  width: min(40vw, 190px);
   height: auto;
   display: block;
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
@@ -1496,88 +1498,21 @@ video:not([controls]) {
   transform: translateY(0) scale(1);
 }
 
-.loading-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.55s ease;
-}
 
-.loading-screen.is-active {
-  pointer-events: all;
-  opacity: 1;
-}
 
-.loading-panel {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  background: linear-gradient(145deg, #04050a, #10131c);
-  transition: transform 0.8s cubic-bezier(0.77, 0, 0.18, 1);
-}
 
-.loading-panel-left {
-  left: 0;
-  border-right: 1px solid rgba(255, 255, 255, 0.14);
-}
 
-.loading-panel-right {
-  right: 0;
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
-}
 
-.loading-screen:not(.is-active) .loading-panel-left {
-  transform: translateX(-100%);
-}
 
-.loading-screen:not(.is-active) .loading-panel-right {
-  transform: translateX(100%);
-}
 
-.loading-core {
-  position: relative;
-  z-index: 2;
-  width: min(90vw, 520px);
-  text-align: center;
-}
 
 .loading-brand {
   display: none;
 }
 
-.loading-logo {
-  width: min(76vw, 420px);
-  height: auto;
-  margin: 0 auto;
-  display: block;
-  filter: drop-shadow(0 0 14px rgba(232, 80, 24, 0.3));
-}
 
-.loading-percent {
-  margin-top: 8px;
-  color: #b8c1cf;
-  letter-spacing: 0.2em;
-  font-size: 13px;
-}
 
-.loading-bar {
-  margin-top: 14px;
-  height: 3px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.2);
-  overflow: hidden;
-}
 
-.loading-bar span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--cyan), var(--orange));
-}
 
 @keyframes glitch {
   0% {
@@ -1648,7 +1583,7 @@ video:not([controls]) {
   }
 
   .brand-logo {
-    width: min(34vw, 138px);
+    width: min(32vw, 120px);
   }
 
   .top-nav {
@@ -1964,6 +1899,21 @@ video:not([controls]) {
   inset: 0;
   z-index: -2;
   overflow: hidden;
+}
+
+/* Phones show a photo instead of the video. A narrow screen sees only about
+   a third of it, so the crop is set on the host on the right, without
+   the video's zoom, and a little brighter. */
+.studio-hero-photo {
+  object-position: 76% center;
+  transform: none;
+  filter: saturate(1.25) contrast(1.05) brightness(0.5);
+}
+
+/* The video covers the photo underneath once it plays. */
+.studio-hero-video {
+  position: absolute;
+  inset: 0;
 }
 
 .studio-topbar {
@@ -3004,24 +2954,6 @@ video:not([controls]) {
 .studio-contact-address a {
   color: #ffbf88;
 }
-.studio-sticky-cta {
-  position: fixed;
-  z-index: 200;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 999px;
-  padding: 15px 20px;
-  background: var(--orange);
-  color: #fff;
-  font-weight: 800;
-  text-decoration: none;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-}
 .studio-page {
   padding-bottom: 84px;
 }
@@ -3031,9 +2963,6 @@ video:not([controls]) {
   }
 }
 @media (min-width: 768px) {
-  .studio-sticky-cta {
-    display: none;
-  }
   .studio-page {
     padding-bottom: 0;
   }
@@ -3214,13 +3143,63 @@ video:not([controls]) {
 .studio-form > label + .form-row {
   margin-top: 16px;
 }
-[data-studio-form-visible="true"] .studio-sticky-cta {
+/* Call / inquiry bar at the bottom of phones (StickyContactBar). */
+.sticky-contact {
+  position: fixed;
+  z-index: 200;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.sticky-contact.is-hidden {
   opacity: 0;
   pointer-events: none;
   transform: translateY(20px);
 }
-.studio-sticky-cta {
-  transition: opacity 0.25s ease, transform 0.25s ease;
+.sticky-contact a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  border-radius: 999px;
+  padding: 0 18px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.sticky-contact-call {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 236, 224, 0.28);
+  background: #1b1411;
+  color: #fff7ed;
+}
+.sticky-contact-cta {
+  flex: 1 1 auto;
+  background: var(--orange);
+  color: #fff;
+}
+@media (min-width: 768px) {
+  .sticky-contact {
+    display: none;
+  }
+}
+.form-hint {
+  margin: -2px 0 16px;
+  color: #b8b3ae;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.form-optional {
+  color: #aeb4bf;
+  font-size: 0.85em;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 /* Cookie bar. Reject and accept share one style on purpose: the choice is
@@ -3315,7 +3294,7 @@ video:not([controls]) {
 }
 @media (max-width: 767px) {
   /* Sits above the studio page's sticky button. */
-  body:has(.studio-sticky-cta) .consent-bar {
+  body:has(.sticky-contact) .consent-bar {
     bottom: 80px;
     max-height: calc(100dvh - 96px);
   }
@@ -3350,7 +3329,7 @@ video:not([controls]) {
   text-decoration: underline;
 }
 @media (max-width: 767px) {
-  .site-content:has(.studio-sticky-cta) + .site-footer {
+  .site-content:has(.sticky-contact) + .site-footer {
     padding-bottom: 90px;
   }
 }

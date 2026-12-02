@@ -90,7 +90,7 @@ export default function RootLayout({
     name: "KUKIN Media",
     description: HOME_DESCRIPTION,
     url: siteUrl,
-    logo: `${siteUrl}/logo/kukin-media-weblogo-v2.png`,
+    logo: `${siteUrl}/logo/kukin-media-logo-white.png`,
     image: `${siteUrl}${OG_IMAGE.url}`,
     email: "info@fremlosmedia.cz",
     telephone: "+420739803734",

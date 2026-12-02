@@ -3,12 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { pageMetadata } from "@/lib/seo";
+import { StickyContactBar } from "../StickyContactBar";
+import { StudioHeroBackground } from "./StudioHeroBackground";
 import { StudioInquiryForm } from "./StudioInquiryForm";
 
 export const metadata: Metadata = pageMetadata({
   title: "Podcast studio Brno",
   description:
-    "Podcast na klíč v Brně od 9 990 Kč za díl. Kameraman, střih i videa na sítě, hotový díl do 7 dní. Pronájem podcast a foto studia na Cejlu od 800 Kč za hodinu.",
+    "Podcast na klíč v Brně, první díl na zkoušku za 4 990 Kč. Kameraman, střih i videa na sítě, hotový díl do 7 dní. Pronájem podcast a foto studia na Cejlu od 800 Kč za hodinu.",
   path: "/studio",
 });
 
@@ -22,10 +24,11 @@ const PHONE = "+420\u00a0739\u00a0803\u00a0734";
 // Every "ask for an offer" button opens the inquiry form with its option
 // already chosen; see StudioInquiryForm.
 const PILOT_HREF = "#poptat-pilot";
+const RENTAL_BOOKING_URL = "https://cal.com/kukin-studio/pronajem";
 
 const heroFacts = [
-  ["od\u00a09\u00a0990\u00a0Kč", "za\u00a0díl do\u00a060\u00a0minut"],
   ["do\u00a07\u00a0dní", "máš hotový díl"],
+  ["Střih v\u00a0ceně", "kameraman i\u00a0dodání"],
 ];
 
 const benefits = [
@@ -223,10 +226,7 @@ export default function StudioPage() {
       <script dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} type="application/ld+json" />
 
       <section className="studio-hero">
-        <div className="studio-video-bg" aria-hidden="true">
-          <video autoPlay className="video-bg" loop muted playsInline preload="auto" src="/studio/video/herovideo1.mp4" />
-          <div className="video-overlay" />
-        </div>
+        <StudioHeroBackground />
 
         <header className="topbar studio-topbar">
           <Link className="brand-lockup" href="/" aria-label="KUKIN Studio, zpět na KUKIN Media">
@@ -245,7 +245,7 @@ export default function StudioPage() {
         </header>
 
         <div className="studio-hero-inner">
-          <Eyebrow>Podcast studio · Cejl, Brno</Eyebrow>
+          <Eyebrow>Podcast studio · Brno</Eyebrow>
           <h1 className="headline studio-hero-title">
             Podcast
             <span>na&nbsp;klíč.</span>
@@ -419,11 +419,15 @@ export default function StudioPage() {
               </ul>
             </div>
             <PriceList rows={rentalRows} />
+            {/* Booking calendar at Cal.com. Each request waits for the team's
+                confirmation and then lands in the KUKIN MEDIA Google Calendar. */}
             <a
               className="btn-secondary btn-fx mt-6"
-              href="#poptat-pronajem"
+              href={RENTAL_BOOKING_URL}
+              rel="noopener noreferrer"
+              target="_blank"
             >
-              Rezervovat pronájem <span aria-hidden>↗</span>
+              Vybrat termín pronájmu <span aria-hidden>↗</span>
             </a>
           </div>
           <div className="studio-price-photos studio-price-photos-single">
@@ -498,9 +502,7 @@ export default function StudioPage() {
         </article>
       </section>
 
-      <a className="studio-sticky-cta" href={PILOT_HREF}>
-        Vyzkoušet pilot · 4&nbsp;990&nbsp;Kč <span aria-hidden>↗</span>
-      </a>
+      <StickyContactBar callLabel="Zavolat" ctaHref={PILOT_HREF} ctaLabel={"Pilot za\u00a04\u00a0990\u00a0Kč"} />
     </main>
   );
 }
