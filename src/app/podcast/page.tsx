@@ -263,6 +263,38 @@ export default function PodcastPage() {
             width={1800}
           />
         </div>
+        <a
+          className="podcast-episode"
+          href="https://www.youtube.com/watch?v=3ULfywAHlis"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          <div className="podcast-episode-thumb">
+            <Image
+              alt="KUKIN CAST #3 s Anežkou Margholdovou"
+              height={720}
+              sizes="(max-width: 900px) 100vw, 50vw"
+              src="/studio/images/gallery/kukincast-3.jpg"
+              width={1280}
+            />
+            <span aria-hidden className="podcast-episode-play">
+              <svg viewBox="0 0 24 24">
+                <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
+              </svg>
+            </span>
+          </div>
+          <div className="podcast-episode-text">
+            <Eyebrow>Hotový díl &middot; KUKIN CAST #3</Eyebrow>
+            <h3 className="headline">iPhone místo profi kamery. Co je vlastně UGC?</h3>
+            <p>
+              S&nbsp;content creatorkou Anežkou Margholdovou. Natočeno u&nbsp;nás ve&nbsp;studiu, přesně takhle
+              může vypadat i&nbsp;tvůj podcast.
+            </p>
+            <span className="podcast-episode-cta">
+              Pustit díl na&nbsp;YouTube <span aria-hidden>↗</span>
+            </span>
+          </div>
+        </a>
       </section>
 
       <section className="studio-section" id="jak-to-funguje">
