@@ -785,7 +785,7 @@ export default function Home() {
           contactHint: "Stačí e-mail nebo\u00a0telefon, ať se\u00a0ti můžeme ozvat.",
           optional: "(nepovinné)",
           call: "Zavolat",
-          stickyCta: "Poptat natáčení",
+          stickyCta: "Chci video",
           company: "Firma",
           category: "Typ videa",
           budget: "Rozpočet",

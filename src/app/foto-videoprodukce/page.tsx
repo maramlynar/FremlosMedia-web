@@ -272,7 +272,7 @@ export default function VideoProductionPage() {
         />
       </ContactSection>
 
-      <StickyContactBar callLabel="Zavolat" ctaHref={INQUIRY_HREF} ctaLabel="Poptat natáčení" />
+      <StickyContactBar callLabel="Zavolat" ctaHref={INQUIRY_HREF} ctaLabel="Chci video" />
     </main>
   );
 }
