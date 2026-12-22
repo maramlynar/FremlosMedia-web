@@ -130,8 +130,13 @@ export default function RentalPage() {
             ]),
           ],
         }} />
-      <section className="studio-hero">
-        <HeroBackground image="/studio/images/gallery/zakulisi-studio.jpg" position="40% center" />
+      <section className="studio-hero studio-hero-rental">
+        <HeroBackground
+          image="/studio/images/pronajem-hero.jpg"
+          position="center"
+          video="/studio/video/pronajem-hero.mp4"
+          videoMobile="/studio/video/pronajem-hero-720.mp4"
+        />
         <ServiceTopbar brand="studio" />
 
         <div className="studio-hero-inner">

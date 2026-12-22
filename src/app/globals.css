@@ -4200,3 +4200,11 @@ a.service-card:hover .service-card-cta {
     animation: none;
   }
 }
+
+/* Studio rental hero: the loop has bright white-wall shots, so the video
+   and its first-frame photo are a little darker than on the other heroes.
+   Both use the same filter, so nothing jumps when the video starts. */
+.studio-hero-rental .studio-hero-photo,
+.studio-hero-rental .studio-hero-video {
+  filter: saturate(1.25) contrast(1.05) brightness(0.22);
+}
